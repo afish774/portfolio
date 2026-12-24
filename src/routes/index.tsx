@@ -1,40 +1,53 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState, useEffect, useLayoutEffect } from "react";
-import { X, Check, Home } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
-import { Reveal, LineReveal, PremiumLineReveal, RollingYear, CardScrollReveal, CheckpointScrollReveal } from "@/components/portfolio/Reveal";
+import { useRef, useEffect, useLayoutEffect } from "react";
+import Lenis from "lenis";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Award, GraduationCap } from "lucide-react";
+
+gsap.registerPlugin(ScrollTrigger);
+import { useReducedMotion } from "framer-motion";
 import { TimelineThread } from "@/components/portfolio/TimelineThread";
+import { JourneyCard, type JourneyCardData } from "@/components/portfolio/JourneyCard";
 import { Hero, HeroSidebar } from "@/components/portfolio/Hero";
 
 import { Faq } from "@/components/portfolio/Faq";
-import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
+import { ProjectsSection, type ProjectData } from "@/components/portfolio/ProjectsSection";
+import { WhatYouGetSection } from "@/components/portfolio/WhatYouGetSection";
+import { WaysIWorkSection } from "@/components/portfolio/WaysIWorkSection";
+import { StandardsSection } from "@/components/portfolio/StandardsSection";
+import { AfishWordmarkTrail } from "@/components/portfolio/AfishWordmarkTrail";
 import {
     useHeroMorph,
     useMorphEnabled,
     MORPH_TRACK_VH,
 } from "@/components/portfolio/useHeroMorph";
-import proj1 from "@/assets/proj-1.jpg?format=webp&quality=85&w=900";
-import proj2 from "@/assets/proj-2.jpg?format=webp&quality=85&w=900";
-import proj3 from "@/assets/proj-3.jpg?format=webp&quality=85&w=900";
-import proj4 from "@/assets/proj-4.jpg?format=webp&quality=85&w=900";
-import proj5 from "@/assets/proj-5.jpg?format=webp&quality=85&w=900";
-import proj6 from "@/assets/proj-6.jpg?format=webp&quality=85&w=900";
+import projBgVoxa from "@/assets/proj-bg-voxa.png?format=webp&quality=88&w=1000";
+import projBgSemiconbio from "@/assets/proj-bg-semiconbio.png?format=webp&quality=88&w=1000";
+import projBgLilipad from "@/assets/proj-bg-lilipad.png?format=webp&quality=88&w=1000";
+import projBgAlosant from "@/assets/proj-bg-alosant.png?format=webp&quality=88&w=1000";
+import portraitAvatar from "@/assets/hero-portrait.png?format=webp&quality=78&w=600";
+import whitehatjrLogo from "@/assets/logos/whitehatjr-logo.svg";
+import replitLogo from "@/assets/logos/replit-logo.svg";
+import ibmLogo from "@/assets/logos/ibm-logo.svg";
+import tcsLogo from "@/assets/logos/tcs-logo.svg";
+import yenepoyaLogo from "@/assets/logos/yenepoya-logo.svg";
+import auroLogo from "@/assets/logos/auro-logo.svg";
+import tronLogo from "@/assets/tron-logo.svg";
 
 export const Route = createFileRoute("/")(
     {
         head: () => ({
             meta: [
-                { title: "afish — Creative Web Developer & Designer" },
+                { title: "AFISH — Creative Web Developer & Designer" },
                 {
                     name: "description",
-                    content:
-                        "Creative web developer with 7+ years and 80+ shipped projects. Fast, motion-rich, CMS-driven websites for ambitious brands.",
+                    content: "AFISH builds fast, motion-rich, CMS-driven websites for ambitious brands.",
                 },
-                { property: "og:title", content: "afish — Creative Web Developer & Designer" },
+                { property: "og:title", content: "AFISH — Creative Web Developer & Designer" },
                 {
                     property: "og:description",
-                    content:
-                        "80+ projects across biotech, fintech and hospitality. Design, motion and development, applied differently.",
+                    content: "AFISH builds fast, motion-rich, CMS-driven websites for ambitious brands.",
                 },
             ],
         }),
@@ -42,180 +55,685 @@ export const Route = createFileRoute("/")(
     },
 );
 
-const PROJECTS = [
+const PROJECTS: ProjectData[] = [
     {
+        id: "voxa",
         n: "01",
-        img: proj1,
-        name: "1910.ai",
-        desc: "Pioneering small and large molecule therapeutics discovery through multimodal data.",
-        tags: ["Components", "GSAP", "SEO"],
+        bgImg: projBgVoxa,
+        bgVideo: "/videos/voxa/voxa-card-bg.mp4",
+        bgVideoWebm: "/videos/voxa/voxa-card-bg.webm",
+        bgPoster: "/videos/voxa/voxa-card-bg-poster.webp",
+        bgVariant: "molecular",
+        name: "Voxa.ai",
+        desc: "Voice-first AI assistant uniting real-time web search, LangChain orchestration, and neural TTS in an effortless interface.",
+        tags: ["LangChain", "API", "Voice AI"],
+        url: "https://voxa-ai-chi.vercel.app",
+        initialDevice: "tablet",
+        idleTilt: { rotateY: -20, rotateX: 6, rotateZ: -1.5 },
     },
     {
+        id: "transguard",
         n: "02",
-        img: proj2,
-        name: "SemiconBio",
-        desc: "Realizing the promise of molecular electronics with a chip partnership platform.",
-        tags: ["CMS", "API", "Motion"],
+        bgImg: projBgSemiconbio,
+        bgVideo: "/videos/transguard/tg-card-bg.mp4",
+        bgVideoWebm: "/videos/transguard/tg-card-bg.webm",
+        bgPoster: "/videos/transguard/tg-card-bg-poster.webp",
+        bgVariant: "silicon",
+        name: "TransGuard AI",
+        desc: "Edge AI video analytics and dashboard uniting YOLOv8 detection, live GPS map tracking, and real-time incident dispatch.",
+        tags: ["Edge AI", "YOLOv8", "WebRTC"],
+        url: "https://github.com/afish774/TransGuardAI",
+        initialDevice: "phone",
+        idleTilt: { rotateY: 16, rotateX: 5, rotateZ: 1 },
     },
     {
+        id: "lexiconsql",
         n: "03",
-        img: proj3,
-        name: "PSSLTD",
-        desc: "Asset and inspection management built alongside UK councils for over 35 years.",
-        tags: ["CMS", "GSAP", "Localization"],
+        bgImg: projBgSemiconbio,
+        bgVideo: "/videos/lexiconsql/lexicon-card-bg.mp4",
+        bgVideoWebm: "/videos/lexiconsql/lexicon-card-bg.webm",
+        bgPoster: "/videos/lexiconsql/lexicon-card-bg-poster.webp",
+        bgVariant: "silicon",
+        name: "LexiconSQL",
+        desc: "Multilingual Text-to-SQL & MongoDB studio translating English, Hindi, Arabic, Malayalam, and Manglish into AST-verified queries via Qwen2.5-3B-QLoRA.",
+        tags: ["QLoRA", "Text-to-SQL", "GSAP"],
+        url: "https://multilingualdatabase.vercel.app",
+        initialDevice: "tablet",
+        idleTilt: { rotateY: 19, rotateX: 5, rotateZ: 1.2 },
     },
     {
+        id: "pss",
         n: "04",
-        img: proj4,
-        name: "Lilipad",
-        desc: "A quiet place to belong — libraries that come to children wherever they are.",
-        tags: ["CMS", "GSAP", "SEO"],
+        bgVariant: "topo-green",
+        name: "PSSLTD",
+        desc: "With asset and inspection management purpose-built alongside UK councils for over 35 years, and a record every audit can stand behind.",
+        tags: ["CMS", "GSAP", "Localization"],
+        url: "https://pssltd.co.uk",
+        initialDevice: "phone",
+        idleTilt: { rotateY: -16, rotateX: 5, rotateZ: -1 },
     },
     {
+        id: "lilipad",
         n: "05",
-        img: proj5,
+        bgImg: projBgLilipad,
+        bgVariant: "library",
+        name: "Lilipad",
+        desc: "With libraries that come to children wherever they are, and a quiet place to belong, bringing stability of a permanent home.",
+        tags: ["CMS", "GSAP", "SEO"],
+        url: "https://www.lilipad.org",
+        initialDevice: "tablet",
+        idleTilt: { rotateY: -18, rotateX: 6, rotateZ: -1 },
+    },
+    {
+        id: "alosant",
+        n: "06",
+        bgImg: projBgAlosant,
+        bgVariant: "pavilion",
         name: "Alosant",
         desc: "Resident experience platform keeping communities, shoppers and staff informed.",
         tags: ["Performance", "CMS", "API"],
-    },
-    {
-        n: "06",
-        img: proj6,
-        name: "Omicron",
-        desc: "A blockchain studio helping founders turn ideas into shipped, funded products.",
-        tags: ["Motion", "Components", "CMS"],
+        url: "https://www.alosant.com",
+        initialDevice: "phone",
+        idleTilt: { rotateY: 17, rotateX: 5, rotateZ: 1 },
     },
 ];
 
-const TIMELINE = [
+type JourneyBadgeKind =
+    | "whitehat"
+    | "cs"
+    | "yenepoya"
+    | "ibmVolunteer"
+    | "ibmIceDay"
+    | "replit"
+    | "tcs"
+    | "ibmFinals"
+    | "tron"
+    | "graduation"
+    | "afish";
+
+interface JourneyMilestone extends JourneyCardData {
+    badge: JourneyBadgeKind;
+}
+
+const JOURNEY_MILESTONES: JourneyMilestone[] = [
     {
-        year: "'19",
-        title: "Starting out with my brother",
-        body: "My brother Stefan showed me the craft. I bothered him with questions for three months straight. He probably regrets it.",
-        handle: "@stefan",
-        when: "7 years ago",
+        id: 1,
+        shortYear: "'20",
+        fullYear: "2020",
+        title: "Where code first clicked",
+        summary:
+            "Started with WhiteHat Jr., learning the fundamentals of machine learning and full-stack development from scratch.",
+        details:
+            "My journey began with WhiteHat Jr., where I picked up the foundations of full-stack development and got my first exposure to machine learning. Writing code that could reason, respond, and solve real logic problems hooked me early and set the trajectory for everything I pursued next.",
+        handle: "@whitehatjr",
+        subtitle: "First spark",
+        badge: "whitehat",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-end relative z-10 lg:mr-[2.5%] mt-10 lg:mt-2",
+        cardSide: "right",
+        checkpointSide: "right",
     },
     {
-        year: "'21",
-        title: "Beyond what I knew",
-        body: "A biotech project that made me think this isn't possible on the web. Turns out it was.",
-        handle: "@fiftyseven",
-        when: "5 years ago",
+        id: 2,
+        shortYear: "'21",
+        fullYear: "2021",
+        title: "Choosing Computer Science",
+        summary:
+            "Took admission in Higher Secondary Computer Science, building a disciplined foundation in programming and logic.",
+        details:
+            "Committed to computing early by enrolling in Higher Secondary School with Computer Science as my core stream. Those two years cemented my fundamentals in programming, algorithmic thinking, and structured problem-solving—turning an early curiosity into a clear academic path.",
+        handle: "@computerscience",
+        subtitle: "Higher secondary",
+        badge: "cs",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-start relative z-10 lg:ml-[17.5%] lg:-mt-7",
+        cardSide: "left",
+        checkpointSide: "left",
     },
     {
-        year: "'22",
-        title: "Leveling up",
-        body: "The year animation and CMS stopped being extras and started shaping how every project feels.",
-        handle: "@moatagency",
-        when: "4 years ago",
+        id: 3,
+        shortYear: "'23",
+        fullYear: "2023",
+        title: "Going deep on AI & Robotics",
+        summary:
+            "Joined BCA in Artificial Intelligence, Machine Learning & Robotics at Yenepoya (Deemed to be University), Bengaluru.",
+        details:
+            "Enrolled in the Bachelor of Computer Applications specializing in Artificial Intelligence, Machine Learning, and Robotics at Yenepoya (Deemed to be University), Bengaluru. Immersing myself in a dedicated AI curriculum surrounded by peers gave me the rigor to connect theory with working systems.",
+        handle: "@yenepoya",
+        subtitle: "BCA · AI & ML",
+        badge: "yenepoya",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-start relative z-10 lg:ml-[11.5%] lg:mt-6",
+        cardSide: "left",
+        checkpointSide: "left",
     },
     {
-        year: "'24",
-        title: "Building systems",
-        body: "Components, tokens and documentation — handing teams something they can actually run themselves.",
-        handle: "@semiconbio",
-        when: "2 years ago",
+        id: 4,
+        shortYear: "'24",
+        fullYear: "2024",
+        title: "Inside the hackathon arena",
+        summary:
+            "Volunteered at the National-Level IBM College Hackathon, watching teams turn raw ideas into demos under pressure.",
+        details:
+            "After hearing nonstop about hackathons, I stepped into the arena as a volunteer for the National-Level IBM College Hackathon. Supporting competing builders up close showed me how rapid prototyping, tight scoping, and calm execution actually happen when the clock is running.",
+        handle: "@ibm_ice",
+        subtitle: "Volunteer",
+        badge: "ibmVolunteer",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-end relative z-10 lg:mr-[9%]",
+        cardSide: "right",
+        checkpointSide: "right",
+    },
+    {
+        id: 5,
+        shortYear: "'24",
+        fullYear: "2024",
+        title: "First AI build & 3rd Prize",
+        summary:
+            "Built my first real-world Gemini API chatbot and Dialogue Corpus technical paper—winning 3rd Prize at IBM ICE Day.",
+        details:
+            "Delivered my first real-world college AI project—a conversational chatbot powered by the Gemini API—alongside a technical paper on Dialogue Corpus design. Presenting both at IBM ICE Day earned 3rd Prize and proved I could carry an idea from research to a live, working demo.",
+        handle: "@ibm_iceday",
+        subtitle: "3rd Prize",
+        badge: "ibmIceDay",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-end relative z-10 lg:mr-[6.5%] lg:mt-4",
+        cardSide: "right",
+        checkpointSide: "left",
+    },
+    {
+        id: 6,
+        shortYear: "'25",
+        fullYear: "2025",
+        title: "First sprint as a competitor",
+        summary:
+            "Stepped off the sidelines to compete as a team member in my first hackathon, hosted by Replit in Bengaluru.",
+        details:
+            "Transitioned from volunteer to builder by competing in my first hackathon as an active team member at the Replit Hackathon in Bengaluru. Shipping under tight deadlines alongside sharp peers raised my engineering velocity and taught me how to take rough concepts to demoable products fast.",
+        handle: "@replit",
+        subtitle: "Bengaluru",
+        badge: "replit",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-start relative z-10 lg:ml-[11%] lg:-mt-[88px]",
+        cardSide: "left",
+        checkpointSide: "left",
+    },
+    {
+        id: 7,
+        shortYear: "'26",
+        fullYear: "2026",
+        title: "First virtual internship at TCS",
+        summary:
+            "Completed my first virtual internship with TCS, automating emotion detection from textual comments and feedback.",
+        details:
+            "Completed my first virtual internship with Tata Consultancy Services (TCS), building an automated system for detecting emotions from textual comments and user feedback. Applying NLP and transformer pipelines to real-world text data bridged the gap between coursework and production AI.",
+        handle: "@tcs",
+        subtitle: "Virtual Intern",
+        badge: "tcs",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-start relative z-10 lg:ml-[10.5%] lg:mt-6",
+        cardSide: "left",
+        checkpointSide: "left",
+    },
+    {
+        id: 8,
+        shortYear: "'26",
+        fullYear: "2026",
+        title: "National Hackathon Finalist",
+        summary:
+            "Selected for the 2026 IBM National Hackathon Finals at AURO University, Gujarat—competing on a national stage.",
+        details:
+            "Earned selection as a finalist for the 2026 IBM National Hackathon Finals hosted at AURO University in Surat, Gujarat. Going from volunteering at an IBM hackathon in 2024 to competing in the national finals two years later was a defining full-circle milestone in my AI journey.",
+        handle: "@auro_ibm",
+        subtitle: "2026 Finalist",
+        badge: "ibmFinals",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-end relative z-10 lg:mr-[9%]",
+        cardSide: "right",
+        checkpointSide: "right",
+    },
+    {
+        id: 9,
+        shortYear: "'26",
+        fullYear: "2026",
+        title: "MERN Stack dev internship",
+        summary:
+            "Completed a 3-month MERN Stack Developer internship at Tron Academy, shipping production full-stack web apps.",
+        details:
+            "Completed a 3-month MERN Stack Developer internship at Tron Academy, working hands-on across MongoDB, Express, React, and Node.js. Building real full-stack features, REST APIs, and responsive interfaces gave me the production engineering backbone I now use to deploy AI systems end to end.",
+        handle: "@tronacademy",
+        subtitle: "3-Month Intern",
+        badge: "tron",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-end relative z-10 lg:mr-[6.5%] lg:mt-4",
+        cardSide: "right",
+        checkpointSide: "left",
+    },
+    {
+        id: 10,
+        shortYear: "'26",
+        fullYear: "2026",
+        title: "Dual graduation in AI & ML",
+        summary:
+            "Graduated with my BCA in AI, ML & Robotics alongside the IBM Artificial Intelligence & Machine Learning program.",
+        details:
+            "Graduated with my Bachelor of Computer Applications in Artificial Intelligence, Machine Learning & Robotics while also completing the IBM Artificial Intelligence & Machine Learning specialization program—leaving university with strong fundamentals and shipped AI projects across vision, NLP, and LLM agents.",
+        handle: "@bca_ibm",
+        subtitle: "AI & ML Grad",
+        badge: "graduation",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-start relative z-10 lg:ml-[9.5%] lg:-mt-[88px]",
+        cardSide: "left",
+        checkpointSide: "left",
+    },
+    {
+        id: 11,
+        shortYear: "'26",
+        fullYear: "2026",
+        title: "The journey continues",
+        summary:
+            "Still curious, still shipping—deepening my craft in applied AI engineering, agentic workflows, and automations.",
+        details:
+            "Graduation is just the starting line. I am actively expanding my skills in applied AI, LLM agents, computer vision, and intelligent automations—continuously building real systems and ready to join a team where I can ship reliable AI products that create real impact.",
+        handle: "@afish774",
+        subtitle: "Current chapter",
+        badge: "afish",
+        wrapperClass: "w-full lg:w-[38.5%] xl:w-[39%] max-w-[435px] self-end relative z-10 lg:mr-[10.5%] lg:mt-12",
+        cardSide: "right",
+        checkpointSide: "left",
+        isLast: true,
     },
 ];
 
-const SERVICES = [
-    {
-        title: "Design to build",
-        body: "Pixel-faithful development from your Figma file, with the motion and states the static file can't show.",
-    },
-    {
-        title: "Design & development",
-        body: "Full ownership from brief to launch — structure, art direction, build, QA and handover.",
-    },
-    {
-        title: "Rescue & performance",
-        body: "Audit an existing site, then fix speed, structure, SEO and a CMS your team stopped trusting.",
-    },
-    {
-        title: "Ongoing partner",
-        body: "A monthly retainer for new pages, experiments and steady improvements without re-scoping every time.",
-    },
-];
+function renderJourneyBadge(badge: JourneyBadgeKind, expanded: boolean) {
+    const size = expanded ? "h-[52px] w-[52px]" : "h-[46px] w-[46px]";
+    const ring = expanded ? "border-[#262624]" : "border-[#E5E4D7]";
+    const softCircle = expanded ? "bg-[#3A3A36]" : "bg-[#D5D4C6]";
 
-const CLIENTS = [
-    {
-        name: "Klemen Vute",
-        role: "PM from Povio",
-        quote:
-            "Everything landed ahead of schedule and the animations survived every browser we threw at them.",
-    },
-    {
-        name: "Johanna Dahlroos",
-        role: "Co-Founder, Moat Agency",
-        quote:
-            "The clearest communication we've had with a developer. Our team can finally edit the site alone.",
-    },
-    {
-        name: "Marko Ilić",
-        role: "Legacy Automation",
-        quote: "Took a messy rebuild and turned it into something our sales team actually shows off.",
-    },
-];
+    switch (badge) {
+        case "whitehat":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full bg-white relative z-10 flex items-center justify-center border-2 ${ring} p-2`}
+                    >
+                        <img
+                            src={whitehatjrLogo}
+                            alt="WhiteHat Jr."
+                            className="h-full w-full object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "cs":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full ${softCircle} relative z-10 flex items-center justify-center border-2 ${ring}`}
+                    >
+                        <span
+                            className={`text-[#FAFF00] font-black tracking-tighter ${expanded ? "text-lg" : "text-base"}`}
+                        >
+                            CS
+                        </span>
+                    </div>
+                    <div
+                        className={`${size} rounded-full ${softCircle} -ml-3 z-0 flex items-center justify-center border-2 ${ring}`}
+                    >
+                        <div className="flex items-end gap-[2.5px]">
+                            <div className="w-[3.5px] h-2 bg-[#FAFF00] rounded-full" />
+                            <div className="w-[3.5px] h-3 bg-[#FAFF00] rounded-full" />
+                            <div className="w-[3.5px] h-4 bg-[#FAFF00] rounded-full" />
+                        </div>
+                    </div>
+                </div>
+            );
+        case "yenepoya":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full bg-white relative z-10 flex items-center justify-center border-2 ${ring} p-2`}
+                    >
+                        <img
+                            src={yenepoyaLogo}
+                            alt="Yenepoya University"
+                            className="h-full w-full object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "ibmVolunteer":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full bg-[#FAFF00] relative z-10 flex items-center justify-center border-2 ${ring} px-2`}
+                    >
+                        <img
+                            src={ibmLogo}
+                            alt="IBM"
+                            className="w-full h-auto object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "ibmIceDay":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full bg-[#FAFF00] relative z-10 flex items-center justify-center border-2 ${ring}`}
+                    >
+                        <Award size={expanded ? 21 : 18} className="text-black stroke-[2.4]" />
+                    </div>
+                    <div
+                        className={`${size} rounded-full bg-white relative z-0 flex items-center justify-center border-2 ${ring} -ml-2 px-1.5`}
+                    >
+                        <img
+                            src={ibmLogo}
+                            alt="IBM"
+                            className="w-full h-auto object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "replit":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full ${expanded ? "bg-[#3A3A36]" : "bg-[#242422]"} relative z-10 flex items-center justify-center border-2 ${ring} p-2.5`}
+                    >
+                        <img
+                            src={replitLogo}
+                            alt="Replit"
+                            className="h-full w-full object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "tcs":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full bg-[#FAFF00] relative z-10 flex items-center justify-center border-2 ${ring} p-2`}
+                    >
+                        <img
+                            src={tcsLogo}
+                            alt="TCS"
+                            className="h-full w-full object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "ibmFinals":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full bg-white relative z-10 flex items-center justify-center border-2 ${ring} p-1`}
+                    >
+                        <img
+                            src={auroLogo}
+                            alt="AURO University"
+                            className="h-full w-full object-contain"
+                        />
+                    </div>
+                    <div
+                        className={`${size} rounded-full bg-[#FAFF00] relative z-0 flex items-center justify-center border-2 ${ring} -ml-2 px-1.5`}
+                    >
+                        <img
+                            src={ibmLogo}
+                            alt="IBM"
+                            className="w-full h-auto object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "tron":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full bg-white relative z-10 flex items-center justify-center border-2 ${ring} p-2`}
+                    >
+                        <img
+                            src={tronLogo}
+                            alt="Tron Academy"
+                            className="h-full w-full object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "graduation":
+            return (
+                <div className="relative flex items-center">
+                    <div
+                        className={`${size} rounded-full bg-[#FAFF00] relative z-10 flex items-center justify-center border-2 ${ring}`}
+                    >
+                        <GraduationCap size={expanded ? 22 : 19} className="text-black stroke-[2.3]" />
+                    </div>
+                    <div
+                        className={`${size} rounded-full bg-white relative z-0 flex items-center justify-center border-2 ${ring} -ml-2 p-2`}
+                    >
+                        <img
+                            src={yenepoyaLogo}
+                            alt="Yenepoya University"
+                            className="h-full w-full object-contain"
+                        />
+                    </div>
+                </div>
+            );
+        case "afish":
+            return (
+                <div className="relative">
+                    <img
+                        src={portraitAvatar}
+                        alt="AFISH"
+                        className={`${size} rounded-full object-cover object-top border-2 ${ring}`}
+                    />
+                    <div
+                        className={`absolute bottom-0 right-0 ${expanded ? "w-3.5 h-3.5" : "w-3 h-3"} bg-[#40C057] rounded-full border-2 ${ring}`}
+                    />
+                </div>
+            );
+    }
+}
 
 function Index() {
     const rootRef = useRef<HTMLDivElement>(null);
+    const shouldReduceMotion = useReducedMotion();
     const morphEnabled = useMorphEnabled();
     const morphReady = useHeroMorph(morphEnabled, rootRef);
 
-    useLayoutEffect(() => {
-        // 2. Redirect/scroll perfectly to the landing animation on refresh
-        // Strip the hash from the URL immediately so the browser doesn't anchor-jump
-        if (window.location.hash) {
-            window.history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
-        
-        if ('scrollRestoration' in history) {
-            history.scrollRestoration = 'manual';
-        }
-        window.scrollTo(0, 0);
-        // @ts-ignore
-        if (window.lenis) window.lenis.scrollTo(0, { immediate: true });
+    // Initialize Lenis smooth scroll synced cleanly with GSAP ScrollTrigger + anchor links
+    useEffect(() => {
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReducedMotion) return;
 
-        // 1. Lock the landing page animation (prevent scrolling for the first ~2.8s)
-        document.body.style.overflow = "hidden";
-        // @ts-ignore
-        if (window.lenis) window.lenis.stop();
+        const lenis = new Lenis({
+            lerp: 0.1,
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            touchMultiplier: 1.2,
+        });
 
-        const timer = setTimeout(() => {
-            document.body.style.overflow = "";
-            // @ts-ignore
-            if (window.lenis) window.lenis.start();
-        }, 2800); // 2.5s is the footer cue in Hero.tsx, plus 300ms buffer
+        // @ts-ignore
+        window.lenis = lenis;
+
+        if (document.documentElement.dataset["introLock"] === "true") {
+            lenis.stop();
+        }
+
+        lenis.on("scroll", () => {
+            ScrollTrigger.update();
+            window.dispatchEvent(new Event("afish:scroll"));
+        });
+
+        const onTick = (time: number) => {
+            lenis.raf(time * 1000);
+        };
+        gsap.ticker.add(onTick);
+        gsap.ticker.lagSmoothing(0);
+
+        const handleAnchorClick = (e: MouseEvent) => {
+            if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+                return;
+            }
+            const anchor = (e.target as HTMLElement | null)?.closest<HTMLAnchorElement>('a[href^="#"]');
+            if (!anchor) return;
+            const hash = anchor.getAttribute("href");
+            if (!hash || hash === "#" || hash === "#home") return;
+            const target = document.getElementById(hash.slice(1));
+            if (!target) return;
+            e.preventDefault();
+            lenis.scrollTo(target, { duration: 1.15 });
+        };
+
+        document.addEventListener("click", handleAnchorClick);
 
         return () => {
-            clearTimeout(timer);
-            document.body.style.overflow = "";
+            document.removeEventListener("click", handleAnchorClick);
+            gsap.ticker.remove(onTick);
+            lenis.destroy();
             // @ts-ignore
-            if (window.lenis) window.lenis.start();
+            if (window.lenis === lenis) delete window.lenis;
         };
     }, []);
 
-    // State for expanding cards
-    const [card1Expanded, setCard1Expanded] = useState(false);
-    const [card2Expanded, setCard2Expanded] = useState(false);
-    const [card3Expanded, setCard3Expanded] = useState(false);
-    const [card4Expanded, setCard4Expanded] = useState(false);
-    const [card5Expanded, setCard5Expanded] = useState(false);
-    const [card6Expanded, setCard6Expanded] = useState(false);
-    const [card7Expanded, setCard7Expanded] = useState(false);
+    useLayoutEffect(() => {
+        const { hash } = window.location;
+        let targetId = "";
+        try {
+            targetId = decodeURIComponent(hash.slice(1));
+        } catch {
+            // An invalid encoded fragment is handled like any other missing target.
+        }
 
+        const hasHashTarget = Boolean(targetId && document.getElementById(targetId));
+        const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        if ("scrollRestoration" in window.history) {
+            window.history.scrollRestoration = "manual";
+        }
+
+        if (hash && !hasHashTarget) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+
+        if (hasHashTarget) {
+            let firstFrame = 0;
+            let secondFrame = 0;
+            firstFrame = window.requestAnimationFrame(() => {
+                secondFrame = window.requestAnimationFrame(() => {
+                    const targetEl = document.getElementById(targetId);
+                    if (!targetEl) return;
+                    // @ts-ignore
+                    if (window.lenis && !prefersReducedMotion) {
+                        // @ts-ignore
+                        window.lenis.scrollTo(targetEl, { duration: 1.0 });
+                    } else {
+                        targetEl.scrollIntoView({ behavior: "auto", block: "start" });
+                    }
+                });
+            });
+
+            return () => {
+                window.cancelAnimationFrame(firstFrame);
+                window.cancelAnimationFrame(secondFrame);
+            };
+        }
+
+        window.scrollTo({ top: 0, behavior: "auto" });
+        // @ts-ignore
+        if (window.lenis) window.lenis.scrollTo(0, { immediate: true });
+
+        if (prefersReducedMotion) return;
+
+        // Lock scroll smoothly during the Hero intro WITHOUT setting overflow:hidden on html/body,
+        // which would hide the Windows scrollbar (causing a 17px layout shift) and break position:sticky on Hero.
+        document.documentElement.dataset["introLock"] = "true";
+        // @ts-ignore
+        if (window.lenis) window.lenis.stop();
+
+        const blockScrollEvent = (e: Event) => {
+            e.preventDefault();
+        };
+        const blockScrollKeys = (e: KeyboardEvent) => {
+            if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Space", "Home", "End"].includes(e.code)) {
+                e.preventDefault();
+            }
+        };
+        window.addEventListener("wheel", blockScrollEvent, { passive: false });
+        window.addEventListener("touchmove", blockScrollEvent, { passive: false });
+        window.addEventListener("keydown", blockScrollKeys, { passive: false });
+
+        const unlockIntro = () => {
+            delete document.documentElement.dataset["introLock"];
+            window.removeEventListener("wheel", blockScrollEvent);
+            window.removeEventListener("touchmove", blockScrollEvent);
+            window.removeEventListener("keydown", blockScrollKeys);
+            // Measure Hero FLIP coordinates once intro elements are 100% at rest, right before scroll unlocks
+            window.dispatchEvent(new Event("afish:intro-complete"));
+            // @ts-ignore
+            if (window.lenis) window.lenis.start();
+            ScrollTrigger.refresh();
+        };
+
+        const timer = setTimeout(unlockIntro, 2150); // Matches pure-GPU Hero intro completion cleanly
+
+        return () => {
+            clearTimeout(timer);
+            unlockIntro();
+        };
+    }, []);
+
+    const aboutHeaderRef = useRef<HTMLDivElement>(null);
     const timelineRef = useRef<HTMLDivElement>(null);
+
+    // Pure GSAP ScrollTrigger masked reveal for the #about section header (synced 1:1 with Lenis)
+    useEffect(() => {
+        const header = aboutHeaderRef.current;
+        if (!header || shouldReduceMotion) return;
+
+        const ctx = gsap.context(() => {
+            const pill = header.querySelector(".about-reveal-pill");
+            const lines = header.querySelectorAll(".about-reveal-line");
+            const lead = header.querySelector(".about-reveal-lead");
+
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: header,
+                    start: "top 92%",
+                    end: "top 62%",
+                    scrub: 0.35,
+                    invalidateOnRefresh: true,
+                },
+            });
+
+            if (pill) {
+                tl.fromTo(
+                    pill,
+                    { y: "105%", opacity: 0 },
+                    { y: "0%", opacity: 1, duration: 0.35, ease: "power2.out" },
+                    0,
+                );
+            }
+            if (lines.length) {
+                tl.fromTo(
+                    lines,
+                    { y: "110%" },
+                    { y: "0%", duration: 0.55, stagger: 0.14, ease: "power3.out" },
+                    0.06,
+                );
+            }
+            if (lead) {
+                tl.fromTo(
+                    lead,
+                    { y: 18, opacity: 0 },
+                    { y: 0, opacity: 1, duration: 0.42, ease: "power2.out" },
+                    0.34,
+                );
+            }
+        }, header);
+
+        return () => ctx.revert();
+    }, [shouldReduceMotion]);
 
     return (
         <div ref={rootRef} className="min-h-screen bg-background">
-            {/* ── Global Fixed Sidebar (renders above everything, z-40) ── */}
-            <div className="pointer-events-none fixed inset-0 z-40 mx-auto hidden max-w-[110rem] px-4 sm:px-6 lg:block">
-                <div className="pt-[1.5rem]">
-                    <HeroSidebar />
-                </div>
+            {/* ── Global Fixed Sidebar (exact reference left edge & full viewport height, z-40) ── */}
+            <div className="pointer-events-none fixed inset-y-0 left-[clamp(0.9rem,1.41vw,1.75rem)] z-40 hidden items-center lg:flex">
+                <HeroSidebar />
             </div>
 
-            {/*
+            <main>
+                {/*
              * When the morph is enabled the hero section is pinned via
              * position: sticky so it stays in place while the scroll-track
              * spacer scrolls past. The spacer's height equals MORPH_TRACK_VH
@@ -224,1101 +742,100 @@ function Index() {
              * On mobile / reduced-motion the spacer is 0-height and the hero
              * flows normally.
              */}
-            <div
-                style={{
-                    position: morphEnabled ? "sticky" : "relative",
-                    top: morphEnabled ? 0 : undefined,
-                    zIndex: morphEnabled ? 10 : 1,
-                }}
-            >
-                <Hero morphActive={morphReady} />
-            </div>
+                <div
+                    style={{
+                        position: morphEnabled ? "sticky" : "relative",
+                        top: morphEnabled ? 0 : undefined,
+                        zIndex: morphEnabled ? 10 : 1,
+                    }}
+                >
+                    <Hero morphActive={morphReady} />
+                </div>
 
-            {/* Scroll-track spacer: provides the scrollable distance during
+                {/* Scroll-track spacer: provides the scrollable distance during
                 which the hero stays pinned and FLIP pairs animate. Hidden
                 (height 0) on mobile or when reduced-motion is preferred. */}
-            <div
-                className="morph-track"
-                style={{
-                    height: morphEnabled ? `${MORPH_TRACK_VH}vh` : 0,
-                }}
-                aria-hidden="true"
-            />
+                <div
+                    className="morph-track"
+                    style={{
+                        height: morphEnabled ? `${MORPH_TRACK_VH}vh` : 0,
+                    }}
+                    aria-hidden="true"
+                />
 
-            <div
-                className="relative z-20 mx-auto flex max-w-[110rem] gap-8 px-4 sm:px-6 pointer-events-none"
-                style={{
-                    paddingTop: morphEnabled ? "1.5rem" : "3rem",
-                    paddingBottom: "7rem",
-                    marginTop: morphEnabled ? `-${MORPH_TRACK_VH}vh` : 0,
-                }}
-            >
-                {/* 
-                 * Layout Placeholder: 
-                 * The actual sidebar DOM now lives inside the sticky Hero component (as HeroSidebar),
-                 * so it can participate in the smooth scroll-morph architecture.
-                 * This placeholder maintains the exact horizontal spacing so the main content
-                 * remains correctly aligned on the right.
-                 */}
-                <aside className="hidden w-[clamp(14.5rem,15vw,17rem)] shrink-0 lg:block pointer-events-none" aria-hidden="true" />
+                <div
+                    className="relative z-20 flex w-full gap-[clamp(2rem,4.2vw,5.25rem)] pl-[clamp(0.9rem,1.41vw,1.75rem)] pr-[clamp(1.25rem,3vw,3.5rem)] pointer-events-none"
+                    style={{
+                        paddingTop: morphEnabled ? "1.5rem" : "3rem",
+                        paddingBottom: "7rem",
+                        marginTop: morphEnabled ? `-${MORPH_TRACK_VH - 39}vh` : 0,
+                    }}
+                >
+                    <aside className="hidden w-[clamp(14.8rem,14.85vw,18rem)] shrink-0 lg:block pointer-events-none" aria-hidden="true" />
 
-                <main className="min-w-0 flex-1 space-y-20 sm:space-y-28 md:space-y-40 pointer-events-auto">
-                    <section id="about" className="scroll-mt-24 pt-10">
-                        <div className="max-w-xl">
-                            <LineReveal delay={0}>
-                                <SectionLabel>Start small grow big</SectionLabel>
-                            </LineReveal>
-                            <h2 className="mt-6 display-lg">
-                                <PremiumLineReveal delay={0}>About Me (&amp;)</PremiumLineReveal>
-                                <PremiumLineReveal delay={150}>My Journey</PremiumLineReveal>
-                            </h2>
-                            <LineReveal delay={450}>
-                                <p className="mt-6 max-w-md body-copy">
-                                    Seven years ago I opened my first editor. What happened after that is easier to
-                                    show than explain.
+                    <div className="portfolio-content-system min-w-0 flex-1 space-y-20 sm:space-y-28 md:space-y-40 pointer-events-auto">
+                        <section id="about" className="scroll-mt-10 pt-2">
+                            <div ref={aboutHeaderRef} className="max-w-2xl">
+                                <span className="block overflow-hidden">
+                                    <span className="about-reveal-pill inline-flex items-center rounded-full border border-foreground/45 px-3 py-0.5 font-display text-[11px] font-bold tracking-[0.025em] uppercase text-foreground will-change-transform">
+                                        Start small grow big
+                                    </span>
+                                </span>
+                                <h2 className="mt-5 font-display text-[clamp(2.9rem,5.3vw,5.45rem)] leading-[1.03] font-extrabold tracking-[-0.042em]">
+                                    <span className="block overflow-hidden pb-[0.04em]">
+                                        <span className="about-reveal-line inline-block bg-gradient-to-r from-[#0A0A0A] via-[#1B1B18] to-[#56554E] bg-clip-text text-transparent will-change-transform">
+                                            About Me (&amp;)
+                                        </span>
+                                    </span>
+                                    <span className="block overflow-hidden pb-[0.08em]">
+                                        <span className="about-reveal-line inline-block bg-gradient-to-r from-[#0A0A0A] via-[#1B1B18] to-[#56554E] bg-clip-text text-transparent will-change-transform">
+                                            My Journey
+                                        </span>
+                                    </span>
+                                </h2>
+                                <p className="about-reveal-lead mt-5 max-w-[27.5rem] text-[clamp(1rem,1.14vw,1.2rem)] leading-[1.55] font-normal tracking-[-0.016em] text-foreground/82 will-change-transform">
+                                    Six years ago I wrote my first code. Everything since has been a climb into applied AI
+                                    engineering.
                                 </p>
-                            </LineReveal>
-                        </div>
-
-                        <div ref={timelineRef} className="mt-10 sm:mt-16 relative w-full flex flex-col gap-12 sm:gap-16 lg:gap-24 pb-[120px] sm:pb-[180px] lg:pb-[250px]">
-                            <TimelineThread containerRef={timelineRef} />
-                            {/* CARD 1 */}
-                            <div className="w-full lg:w-[38%] self-end relative z-10 lg:mr-16 mt-10 lg:-mt-6">
-                                {/* Premium Checkpoint Line for Card 1 (Right Side) */}
-                                <CheckpointScrollReveal className="absolute -right-4 lg:-right-10 top-0 -bottom-4 w-[2px] rounded-full bg-gradient-to-b from-black/40 via-black/20 to-transparent hidden sm:block pointer-events-none">
-                                    {/* Yellow Endpoint Dot */}
-                                    <div className="timeline-anchor absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[11px] h-[11px] bg-[#FAFF00] rounded-full border-[2px] border-[#2B2B2B]" />
-                                </CheckpointScrollReveal>
-
-                                <CardScrollReveal>
-                                    <motion.article
-                                        layout
-                                        initial={false}
-                                        animate={{
-                                            backgroundColor: card1Expanded ? "#2B2B2B" : "#E6E5D8",
-                                            borderColor: card1Expanded ? "rgba(0,0,0,0)" : "rgba(0,0,0,0.05)"
-                                        }}
-                                        transition={{
-                                            layout: { type: "spring", bounce: 0, duration: 0.65 },
-                                            backgroundColor: { duration: 0.5, ease: "easeInOut" }
-                                        }}
-                                        className="relative w-full rounded-2xl p-8 sm:p-10 shadow-sm overflow-hidden border"
-                                    >
-                                        <AnimatePresence mode="popLayout" initial={false}>
-                                            {!card1Expanded ? (
-                                                <motion.div
-                                                    key="collapsed"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Huge yellow year */}
-                                                    <div className="mb-4">
-                                                        <LineReveal delay={0}>
-                                                            <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                                <RollingYear text="'19" />
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-
-                                                    <div className="relative z-10">
-                                                        <LineReveal delay={50}>
-                                                            <h3 className="text-[1.5rem] leading-tight font-black tracking-[-0.02em] text-black">
-                                                                Starting out with my brother
-                                                            </h3>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={100}>
-                                                            <p className="mt-3 max-w-[24rem] text-[0.95rem] leading-relaxed text-black/70 font-medium">
-                                                                My brother Stefan showed me Webflow. I bothered him with questions for three months straight. He probably regrets it.
-                                                            </p>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={150}>
-                                                            <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                                <div className="flex min-w-0 items-center gap-4">
-                                                                    <div className="relative flex">
-                                                                        <img src="https://i.pravatar.cc/150?u=stefan" alt="Stefan" className="h-12 w-12 rounded-full relative z-10 border-2 border-[#E6E5D8]" />
-                                                                        <div className="h-12 w-12 rounded-full bg-[#E5E6D8] -ml-4 z-0 flex items-center justify-center border-2 border-[#E6E5D8]">
-                                                                            <div className="h-10 w-10 rounded-full bg-[#EAEBDC] flex items-center justify-center">
-                                                                                <span className="text-[#FAFF00] font-black text-xl tracking-tighter">W</span>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="flex flex-col">
-                                                                        <span className="text-sm font-semibold text-black leading-tight">@stefan</span>
-                                                                        <span className="text-xs font-medium text-black/50 leading-tight">7years ago</span>
-                                                                    </div>
-                                                                </div>
-
-                                                                <button
-                                                                    onClick={() => setCard1Expanded(true)}
-                                                                    className="shrink-0 self-start sm:self-auto rounded-xl bg-[#F0EFDF] px-6 py-2.5 text-[0.85rem] font-bold text-black transition-colors hover:bg-black/5"
-                                                                >
-                                                                    Read more
-                                                                </button>
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-                                                </motion.div>
-                                            ) : (
-                                                <motion.div
-                                                    key="expanded"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1], delay: 0.1 }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Year & Close Button */}
-                                                    <div className="flex justify-between items-start mb-8">
-                                                        <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                            2019
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setCard1Expanded(false)}
-                                                            className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/50 hover:bg-white/20 hover:text-white transition-colors"
-                                                            aria-label="Close details"
-                                                        >
-                                                            <X size={20} />
-                                                        </button>
-                                                    </div>
-
-                                                    {/* Avatar section (moved to top) */}
-                                                    <div className="flex items-center mb-6">
-                                                        <div className="relative flex items-center">
-                                                            {/* Dark Grey Webflow Badge */}
-                                                            <div className="h-14 w-14 rounded-full bg-[#404040] z-0 flex items-center justify-center">
-                                                                <span className="text-[#FAFF00] font-black text-2xl tracking-tighter">W</span>
-                                                            </div>
-                                                            {/* Avatar Image */}
-                                                            <img
-                                                                src="https://i.pravatar.cc/150?u=stefan"
-                                                                alt="Stefan"
-                                                                className="h-14 w-14 rounded-full border-2 border-[#2B2B2B] relative z-10 -ml-4"
-                                                            />
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Text content */}
-                                                    <h3 className="text-[1.75rem] sm:text-[2rem] lg:text-[1.75rem] sm:text-[2rem] lg:text-[2.5rem] leading-tight font-black tracking-[-0.02em] text-white mb-4">
-                                                        Starting out with my brother
-                                                    </h3>
-                                                    <p className="text-[1.05rem] leading-relaxed text-white/80 font-medium">
-                                                        My brother Stefan, a UX designer, opened Webflow and created something right in front of me. I had no idea what I was doing but I couldn't close the laptop. No master plan, no career goal. Just a guy who found something and couldn't let go. Three months of late nights and annoying my brother with questions later, I knew this was it.
-                                                    </p>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </motion.article>
-                                </CardScrollReveal>
                             </div>
 
-                            {/* CARD 2 (Left Aligned) */}
-                            <div className="w-full lg:w-[38%] self-start relative z-10 lg:ml-64">
-                                {/* Premium Checkpoint Line for Card 2 (Left Side) */}
-                                <CheckpointScrollReveal className="absolute -left-4 lg:-left-10 top-0 -bottom-4 w-[2px] rounded-full bg-gradient-to-b from-black/40 via-black/20 to-transparent hidden sm:block pointer-events-none">
-                                    {/* Yellow Endpoint Dot */}
-                                    <div className="timeline-anchor absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[11px] h-[11px] bg-[#FAFF00] rounded-full border-[2px] border-[#2B2B2B]" />
-                                </CheckpointScrollReveal>
-
-                                <CardScrollReveal>
-                                    <motion.article
-                                        layout
-                                        initial={false}
-                                        animate={{
-                                            backgroundColor: card2Expanded ? "#2B2B2B" : "#E6E5D8",
-                                            borderColor: card2Expanded ? "rgba(0,0,0,0)" : "rgba(0,0,0,0.05)"
-                                        }}
-                                        transition={{
-                                            layout: { type: "spring", bounce: 0, duration: 0.65 },
-                                            backgroundColor: { duration: 0.5, ease: "easeInOut" }
-                                        }}
-                                        className="relative w-full rounded-2xl p-8 sm:p-10 shadow-sm overflow-hidden border"
-                                    >
-                                        <AnimatePresence mode="popLayout" initial={false}>
-                                            {!card2Expanded ? (
-                                                <motion.div
-                                                    key="collapsed"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Huge yellow year */}
-                                                    <div className="mb-4">
-                                                        <LineReveal delay={0}>
-                                                            <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                                <RollingYear text="'20" />
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-
-                                                    <div className="relative z-10">
-                                                        <LineReveal delay={50}>
-                                                            <h3 className="text-[1.5rem] leading-tight font-black tracking-[-0.02em] text-black">
-                                                                First freelance steps
-                                                            </h3>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={100}>
-                                                            <p className="mt-3 max-w-[24rem] text-[0.95rem] leading-relaxed text-black/70 font-medium">
-                                                                First real client. First real panic. Working for yourself and working for someone else are completely different.
-                                                            </p>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={150}>
-                                                            <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                                <div className="flex min-w-0 items-center gap-4">
-                                                                    <div className="relative flex">
-                                                                        <div className="h-12 w-12 rounded-full bg-[#404040] relative z-10 flex items-center justify-center border-2 border-[#E6E5D8]">
-                                                                            <span className="text-[#FAFF00] font-black text-xl tracking-tighter">W</span>
-                                                                            <div className="absolute -bottom-0.5 -right-0.5 flex items-end gap-[1.5px] bg-[#404040] rounded-sm p-[2px]">
-                                                                                <div className="w-[3px] h-1 bg-[#FAFF00] rounded-sm" />
-                                                                                <div className="w-[3px] h-1.5 bg-[#FAFF00] rounded-sm" />
-                                                                                <div className="w-[3px] h-2 bg-[#FAFF00] rounded-sm" />
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="flex flex-col">
-                                                                        <span className="text-sm font-semibold text-black leading-tight">@webflow</span>
-                                                                        <span className="text-xs font-medium text-black/50 leading-tight">6years ago</span>
-                                                                    </div>
-                                                                </div>
-
-                                                                <button
-                                                                    onClick={() => setCard2Expanded(true)}
-                                                                    className="shrink-0 self-start sm:self-auto rounded-xl bg-[#F0EFDF] px-6 py-2.5 text-[0.85rem] font-bold text-black transition-colors hover:bg-black/5"
-                                                                >
-                                                                    Read more
-                                                                </button>
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-                                                </motion.div>
-                                            ) : (
-                                                <motion.div
-                                                    key="expanded"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1], delay: 0.1 }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Year & Close Button */}
-                                                    <div className="flex justify-between items-start mb-8">
-                                                        <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                            2020
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setCard2Expanded(false)}
-                                                            className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/50 hover:bg-white/20 hover:text-white transition-colors"
-                                                            aria-label="Close details"
-                                                        >
-                                                            <X size={20} />
-                                                        </button>
-                                                    </div>
-
-                                                    {/* Avatar section (moved to top) */}
-                                                    <div className="flex items-center mb-6">
-                                                        <div className="relative flex items-center">
-                                                            {/* Dark Grey Webflow Badge */}
-                                                            <div className="h-14 w-14 rounded-full bg-[#404040] z-0 flex items-center justify-center">
-                                                                <span className="text-[#FAFF00] font-black text-2xl tracking-tighter">W</span>
-                                                                <div className="absolute -bottom-1 -right-1 flex items-end gap-[2px] bg-[#404040] rounded-sm p-1">
-                                                                    <div className="w-1 h-1.5 bg-[#FAFF00] rounded-sm" />
-                                                                    <div className="w-1 h-2.5 bg-[#FAFF00] rounded-sm" />
-                                                                    <div className="w-1 h-3.5 bg-[#FAFF00] rounded-sm" />
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div className="ml-4">
-                                                            <p className="text-[1.05rem] font-bold text-white leading-none">@webflow</p>
-                                                            <p className="text-[0.95rem] text-white/50 mt-1">6years ago</p>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Text content */}
-                                                    <h3 className="text-[1.75rem] sm:text-[2rem] lg:text-[1.75rem] sm:text-[2rem] lg:text-[2.5rem] leading-tight font-black tracking-[-0.02em] text-white mb-4">
-                                                        First freelance steps
-                                                    </h3>
-                                                    <p className="text-[1.05rem] leading-relaxed text-white/80 font-medium">
-                                                        First real client. First real panic. Working for yourself and working for someone else are completely different. I had to learn how to manage time, expectations, and actually deliver something end-to-end without a safety net.
-                                                    </p>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </motion.article>
-                                </CardScrollReveal>
+                            <div ref={timelineRef} className="mt-10 sm:mt-16 relative w-full flex flex-col gap-12 sm:gap-16 lg:gap-12 pb-24 sm:pb-36 lg:pb-44">
+                                <TimelineThread containerRef={timelineRef} />
+                                {JOURNEY_MILESTONES.map((item) => (
+                                    <JourneyCard
+                                        key={item.id}
+                                        item={item}
+                                        renderBadge={(expanded) => renderJourneyBadge(item.badge, expanded)}
+                                    />
+                                ))}
                             </div>
+                        </section>
+                    </div>
+                </div>
 
-                            {/* CARD 3 (Left Aligned) */}
-                            <div className="w-full lg:w-[38%] self-start relative z-10 lg:ml-64 lg:mt-16">
-                                {/* Premium Checkpoint Line for Card 3 (Left Side) */}
-                                <CheckpointScrollReveal className="absolute -left-4 lg:-left-10 top-0 -bottom-4 w-[2px] rounded-full bg-gradient-to-b from-black/40 via-black/20 to-transparent hidden sm:block pointer-events-none">
-                                    {/* Yellow Endpoint Dot */}
-                                    <div className="timeline-anchor absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[11px] h-[11px] bg-[#FAFF00] rounded-full border-[2px] border-[#2B2B2B]" />
-                                </CheckpointScrollReveal>
+                {/* ── Full-width Projects Section (breaks out of sidebar layout) ── */}
+                <ProjectsSection projects={PROJECTS} />
 
-                                <CardScrollReveal>
-                                    <motion.article
-                                        layout
-                                        initial={false}
-                                        animate={{
-                                            backgroundColor: card3Expanded ? "#2B2B2B" : "#E6E5D8",
-                                            borderColor: card3Expanded ? "rgba(0,0,0,0)" : "rgba(0,0,0,0.05)"
-                                        }}
-                                        transition={{
-                                            layout: { type: "spring", bounce: 0, duration: 0.65 },
-                                            backgroundColor: { duration: 0.5, ease: "easeInOut" }
-                                        }}
-                                        className="relative w-full rounded-2xl p-8 sm:p-10 shadow-sm overflow-hidden border"
-                                    >
-                                        <AnimatePresence mode="popLayout" initial={false}>
-                                            {!card3Expanded ? (
-                                                <motion.div
-                                                    key="collapsed"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Huge yellow year */}
-                                                    <div className="mb-4">
-                                                        <LineReveal delay={0}>
-                                                            <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                                <RollingYear text="'21" />
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
+                {/* ── Resume sidebar + main content layout ── */}
+                <div
+                    className="relative z-20 flex w-full gap-[clamp(2rem,4.2vw,5.25rem)] pl-[clamp(0.9rem,1.41vw,1.75rem)] pr-[clamp(1.25rem,3vw,3.5rem)] pointer-events-none"
+                    style={{ paddingBottom: "7rem" }}
+                >
+                    <aside className="hidden w-[clamp(14.8rem,14.85vw,18rem)] shrink-0 lg:block pointer-events-none" aria-hidden="true" />
+                    <div className="portfolio-content-system min-w-0 flex-1 space-y-20 sm:space-y-28 md:space-y-40 pointer-events-auto">
+                        <WhatYouGetSection />
 
-                                                    <div className="relative z-10">
-                                                        <LineReveal delay={50}>
-                                                            <h3 className="text-[1.5rem] leading-tight font-black tracking-[-0.02em] text-black">
-                                                                Beyond what I knew
-                                                            </h3>
-                                                        </LineReveal>
+                        <WaysIWorkSection />
 
-                                                        <LineReveal delay={100}>
-                                                            <p className="mt-3 max-w-[24rem] text-[0.95rem] leading-relaxed text-black/70 font-medium">
-                                                                A biotech project that made me think this isn't possible in Webflow. Turns out it was.
-                                                            </p>
-                                                        </LineReveal>
+                        <StandardsSection />
 
-                                                        <LineReveal delay={150}>
-                                                            <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                                <div className="flex min-w-0 items-center gap-4">
-                                                                    <div className="relative flex">
-                                                                        <div className="h-12 w-12 rounded-lg bg-[#8A8A8A] relative z-10 flex items-center justify-center border-2 border-[#E6E5D8]">
-                                                                            <span className="text-white font-black text-sm tracking-wider">F/S</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="flex flex-col justify-center">
-                                                                        <span className="text-sm font-semibold text-black leading-tight">@fiftyseven</span>
-                                                                        <span className="text-sm text-black/50 mt-0.5">5years ago</span>
-                                                                    </div>
-                                                                </div>
+                        <AfishWordmarkTrail />
 
-                                                                <button
-                                                                    onClick={() => setCard3Expanded(true)}
-                                                                    className="shrink-0 self-start sm:self-auto rounded-xl bg-[#F0EFDF] px-6 py-2.5 text-[0.85rem] font-bold text-black transition-colors hover:bg-black/5"
-                                                                >
-                                                                    Read more
-                                                                </button>
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-                                                </motion.div>
-                                            ) : (
-                                                <motion.div
-                                                    key="expanded"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1], delay: 0.1 }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Year & Close Button */}
-                                                    <div className="flex justify-between items-start mb-8">
-                                                        <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                            2021
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setCard3Expanded(false)}
-                                                            className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/50 hover:bg-white/20 hover:text-white transition-colors"
-                                                            aria-label="Close details"
-                                                        >
-                                                            <X size={20} />
-                                                        </button>
-                                                    </div>
-
-                                                    {/* Avatar section (moved to top) */}
-                                                    <div className="flex items-center mb-6">
-                                                        <div className="relative flex items-center">
-                                                            {/* F/S Badge */}
-                                                            <div className="h-14 w-14 rounded-lg bg-[#8A8A8A] z-0 flex items-center justify-center border-2 border-[#2B2B2B]">
-                                                                <span className="text-white font-black text-lg tracking-wider">F/S</span>
-                                                            </div>
-                                                        </div>
-                                                        <div className="ml-4">
-                                                            <p className="text-[1.05rem] font-bold text-white leading-none">@fiftyseven</p>
-                                                            <p className="text-[0.95rem] text-white/50 mt-1">5years ago</p>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Text content */}
-                                                    <h3 className="text-[1.75rem] sm:text-[2rem] lg:text-[1.75rem] sm:text-[2rem] lg:text-[2.5rem] leading-tight font-black tracking-[-0.02em] text-white mb-4">
-                                                        Beyond what I knew
-                                                    </h3>
-                                                    <p className="text-[1.05rem] leading-relaxed text-white/80 font-medium">
-                                                        A biotech project that made me think this isn't possible in Webflow. Turns out it was. Pushing the platform to its absolute limits taught me more than any tutorial ever could.
-                                                    </p>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </motion.article>
-                                </CardScrollReveal>
-                            </div>
-
-                            {/* CARD 4 (Right Aligned) */}
-                            <div className="w-full lg:w-[38%] self-end relative z-10 lg:mr-16">
-                                {/* Premium Checkpoint Line for Card 4 (Right Side) */}
-                                <CheckpointScrollReveal className="absolute -right-4 lg:-right-10 top-0 -bottom-4 w-[2px] rounded-full bg-gradient-to-b from-black/40 via-black/20 to-transparent hidden sm:block pointer-events-none">
-                                    {/* Yellow Endpoint Dot */}
-                                    <div className="timeline-anchor absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[11px] h-[11px] bg-[#FAFF00] rounded-full border-[2px] border-[#2B2B2B]" />
-                                </CheckpointScrollReveal>
-
-                                <CardScrollReveal>
-                                    <motion.article
-                                        layout
-                                        initial={false}
-                                        animate={{
-                                            backgroundColor: card4Expanded ? "#2B2B2B" : "#E6E5D8",
-                                            borderColor: card4Expanded ? "rgba(0,0,0,0)" : "rgba(0,0,0,0.05)"
-                                        }}
-                                        transition={{
-                                            layout: { type: "spring", bounce: 0, duration: 0.65 },
-                                            backgroundColor: { duration: 0.5, ease: "easeInOut" }
-                                        }}
-                                        className="relative w-full rounded-2xl p-8 sm:p-10 shadow-sm overflow-hidden border"
-                                    >
-                                        <AnimatePresence mode="popLayout" initial={false}>
-                                            {!card4Expanded ? (
-                                                <motion.div
-                                                    key="collapsed"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Huge yellow year */}
-                                                    <div className="mb-4">
-                                                        <LineReveal delay={0}>
-                                                            <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                                <RollingYear text="'22" />
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-
-                                                    <div className="relative z-10">
-                                                        <LineReveal delay={50}>
-                                                            <h3 className="text-[1.5rem] leading-tight font-black tracking-[-0.02em] text-black">
-                                                                Leveling up
-                                                            </h3>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={100}>
-                                                            <p className="mt-3 max-w-[24rem] text-[0.95rem] leading-relaxed text-black/70 font-medium">
-                                                                The year animations and CMS stopped being extras and started shaping how every project feels.
-                                                            </p>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={150}>
-                                                            <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                                <div className="flex min-w-0 items-center gap-4">
-                                                                    <div className="relative flex">
-                                                                        <div className="h-12 w-12 rounded-lg bg-[#FAFF00] relative z-10 flex items-center justify-center border-2 border-[#E6E5D8]">
-                                                                            <span className="text-black font-black text-[0.7rem] tracking-wider">GSAP</span>
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="flex flex-col justify-center">
-                                                                        <span className="text-sm font-semibold text-black leading-tight">@gsap</span>
-                                                                        <span className="text-sm text-black/50 mt-0.5">4years ago</span>
-                                                                    </div>
-                                                                </div>
-
-                                                                <button
-                                                                    onClick={() => setCard4Expanded(true)}
-                                                                    className="shrink-0 self-start sm:self-auto rounded-xl bg-[#F0EFDF] px-6 py-2.5 text-[0.85rem] font-bold text-black transition-colors hover:bg-black/5"
-                                                                >
-                                                                    Read more
-                                                                </button>
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-                                                </motion.div>
-                                            ) : (
-                                                <motion.div
-                                                    key="expanded"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1], delay: 0.1 }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Year & Close Button */}
-                                                    <div className="flex justify-between items-start mb-8">
-                                                        <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                            2022
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setCard4Expanded(false)}
-                                                            className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/50 hover:bg-white/20 hover:text-white transition-colors"
-                                                            aria-label="Close details"
-                                                        >
-                                                            <X size={20} />
-                                                        </button>
-                                                    </div>
-
-                                                    {/* Avatar section (moved to top) */}
-                                                    <div className="flex items-center mb-6">
-                                                        <div className="relative flex items-center">
-                                                            {/* GSAP Badge */}
-                                                            <div className="h-14 w-14 rounded-lg bg-[#FAFF00] z-0 flex items-center justify-center border-2 border-[#2B2B2B]">
-                                                                <span className="text-black font-black text-sm tracking-wider">GSAP</span>
-                                                            </div>
-                                                        </div>
-                                                        <div className="ml-4">
-                                                            <p className="text-[1.05rem] font-bold text-white leading-none">@gsap</p>
-                                                            <p className="text-[0.95rem] text-white/50 mt-1">4years ago</p>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Text content */}
-                                                    <h3 className="text-[1.75rem] sm:text-[2rem] lg:text-[1.75rem] sm:text-[2rem] lg:text-[2.5rem] leading-tight font-black tracking-[-0.02em] text-white mb-4">
-                                                        Leveling up
-                                                    </h3>
-                                                    <p className="text-[1.05rem] leading-relaxed text-white/80 font-medium">
-                                                        The year animations and CMS stopped being extras and started shaping how every project feels. With GSAP, things that seemed impossible before became a regular Tuesday. Every project became an opportunity to push motion further.
-                                                    </p>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </motion.article>
-                                </CardScrollReveal>
-                            </div>
-
-                            {/* CARD 5 (Right Aligned, slightly further right) */}
-                            <div className="w-full lg:w-[38%] self-end relative z-10 lg:mr-20 mt-10 lg:-mt-6">
-                                {/* Premium Checkpoint Line for Card 5 (Left Side) */}
-                                <CheckpointScrollReveal className="absolute -left-4 lg:-left-10 top-0 -bottom-4 w-[2px] rounded-full bg-gradient-to-b from-black/40 via-black/20 to-transparent hidden sm:block pointer-events-none">
-                                    {/* Yellow Endpoint Dot */}
-                                    <div className="timeline-anchor absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[11px] h-[11px] bg-[#FAFF00] rounded-full border-[2px] border-[#2B2B2B]" />
-                                </CheckpointScrollReveal>
-
-                                <CardScrollReveal>
-                                    <motion.article
-                                        layout
-                                        initial={false}
-                                        animate={{
-                                            backgroundColor: card5Expanded ? "#2B2B2B" : "#E6E5D8",
-                                            borderColor: card5Expanded ? "rgba(0,0,0,0)" : "rgba(0,0,0,0.05)"
-                                        }}
-                                        transition={{
-                                            layout: { type: "spring", bounce: 0, duration: 0.65 },
-                                            backgroundColor: { duration: 0.5, ease: "easeInOut" }
-                                        }}
-                                        className="relative w-full rounded-2xl p-8 sm:p-10 shadow-sm overflow-hidden border"
-                                    >
-                                        <AnimatePresence mode="popLayout" initial={false}>
-                                            {!card5Expanded ? (
-                                                <motion.div
-                                                    key="collapsed"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Huge yellow year */}
-                                                    <div className="mb-4">
-                                                        <LineReveal delay={0}>
-                                                            <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                                <RollingYear text="'23" />
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-
-                                                    <div className="relative z-10">
-                                                        <LineReveal delay={50}>
-                                                            <h3 className="text-[1.5rem] leading-tight font-black tracking-[-0.02em] text-black">
-                                                                From trust to referrals
-                                                            </h3>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={100}>
-                                                            <p className="mt-3 max-w-[24rem] text-[0.95rem] leading-relaxed text-black/70 font-medium">
-                                                                No pitch. No portfolio review. Just clients telling people 'work with Nenad.' That hit different.
-                                                            </p>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={150}>
-                                                            <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                                <div className="flex min-w-0 items-center gap-4">
-                                                                    <div className="relative flex">
-                                                                        <div className="h-12 w-12 rounded-full bg-[#FAFF00] relative z-10 flex items-center justify-center border-2 border-[#E6E5D8]">
-                                                                            <Check size={18} className="text-black stroke-[3]" />
-                                                                        </div>
-                                                                        <div className="h-12 w-12 rounded-full bg-[#FAFF00] relative z-0 flex items-center justify-center border-2 border-[#E6E5D8] -ml-4">
-                                                                            <Check size={18} className="text-black stroke-[3]" />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="flex flex-col justify-center">
-                                                                        <span className="text-sm font-semibold text-black leading-tight">@clients</span>
-                                                                        <span className="text-sm text-black/50 mt-0.5">3years ago</span>
-                                                                    </div>
-                                                                </div>
-
-                                                                <button
-                                                                    onClick={() => setCard5Expanded(true)}
-                                                                    className="shrink-0 self-start sm:self-auto rounded-xl bg-[#F0EFDF] px-6 py-2.5 text-[0.85rem] font-bold text-black transition-colors hover:bg-black/5"
-                                                                >
-                                                                    Read more
-                                                                </button>
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-                                                </motion.div>
-                                            ) : (
-                                                <motion.div
-                                                    key="expanded"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1], delay: 0.1 }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Year & Close Button */}
-                                                    <div className="flex justify-between items-start mb-8">
-                                                        <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                            2023
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setCard5Expanded(false)}
-                                                            className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/50 hover:bg-white/20 hover:text-white transition-colors"
-                                                            aria-label="Close details"
-                                                        >
-                                                            <X size={20} />
-                                                        </button>
-                                                    </div>
-
-                                                    {/* Avatar section (moved to top) */}
-                                                    <div className="flex items-center mb-6">
-                                                        <div className="relative flex items-center">
-                                                            <div className="h-14 w-14 rounded-full bg-[#FAFF00] relative z-10 flex items-center justify-center border-2 border-[#2B2B2B]">
-                                                                <Check size={24} className="text-black stroke-[3]" />
-                                                            </div>
-                                                            <div className="h-14 w-14 rounded-full bg-[#FAFF00] relative z-0 flex items-center justify-center border-2 border-[#2B2B2B] -ml-4">
-                                                                <Check size={24} className="text-black stroke-[3]" />
-                                                            </div>
-                                                        </div>
-                                                        <div className="ml-4">
-                                                            <p className="text-[1.05rem] font-bold text-white leading-none">@clients</p>
-                                                            <p className="text-[0.95rem] text-white/50 mt-1">3years ago</p>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Text content */}
-                                                    <h3 className="text-[1.75rem] sm:text-[2rem] lg:text-[1.75rem] sm:text-[2rem] lg:text-[2.5rem] leading-tight font-black tracking-[-0.02em] text-white mb-4">
-                                                        From trust to referrals
-                                                    </h3>
-                                                    <p className="text-[1.05rem] leading-relaxed text-white/80 font-medium">
-                                                        No pitch. No portfolio review. Just clients telling people 'work with Nenad.' That hit different. The entire year was sustained by word-of-mouth recommendations alone. That was the moment I realized the actual value of over-delivering.
-                                                    </p>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </motion.article>
-                                </CardScrollReveal>
-                            </div>
-
-                            {/* CARD 6 (Left Aligned, heavily pushed right) */}
-                            <div className="w-full lg:w-[38%] self-start relative z-10 lg:ml-64 mt-10 lg:-mt-6">
-                                {/* Premium Checkpoint Line for Card 6 (Left Side) */}
-                                <CheckpointScrollReveal className="absolute -left-4 lg:-left-10 top-0 -bottom-4 w-[2px] rounded-full bg-gradient-to-b from-black/40 via-black/20 to-transparent hidden sm:block pointer-events-none">
-                                    {/* Yellow Endpoint Dot */}
-                                    <div className="timeline-anchor absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[11px] h-[11px] bg-[#FAFF00] rounded-full border-[2px] border-[#2B2B2B]" />
-                                </CheckpointScrollReveal>
-
-                                <CardScrollReveal>
-                                    <motion.article
-                                        layout
-                                        initial={false}
-                                        animate={{
-                                            backgroundColor: card6Expanded ? "#2B2B2B" : "#E6E5D8",
-                                            borderColor: card6Expanded ? "rgba(0,0,0,0)" : "rgba(0,0,0,0.05)"
-                                        }}
-                                        transition={{
-                                            layout: { type: "spring", bounce: 0, duration: 0.65 },
-                                            backgroundColor: { duration: 0.5, ease: "easeInOut" }
-                                        }}
-                                        className="relative w-full rounded-2xl p-8 sm:p-10 shadow-sm overflow-hidden border"
-                                    >
-                                        <AnimatePresence mode="popLayout" initial={false}>
-                                            {!card6Expanded ? (
-                                                <motion.div
-                                                    key="collapsed"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Huge yellow year */}
-                                                    <div className="mb-4">
-                                                        <LineReveal delay={0}>
-                                                            <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                                <RollingYear text="'24" />
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-
-                                                    <div className="relative z-10">
-                                                        <LineReveal delay={50}>
-                                                            <h3 className="text-[1.5rem] leading-tight font-black tracking-[-0.02em] text-black">
-                                                                A life-changing year
-                                                            </h3>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={100}>
-                                                            <p className="mt-3 max-w-[24rem] text-[0.95rem] leading-relaxed text-black/70 font-medium">
-                                                                I got married. My daughter Djina was born. Suddenly everything I do has a deeper reason behind it.
-                                                            </p>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={150}>
-                                                            <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                                <div className="flex min-w-0 items-center gap-4">
-                                                                    <div className="relative flex">
-                                                                        <div className="h-12 w-12 rounded-full bg-[#D1D0C3] relative z-10 flex items-center justify-center border-2 border-[#E6E5D8]">
-                                                                            <Home size={20} className="text-[#FAFF00] fill-[#FAFF00]" />
-                                                                        </div>
-                                                                        <div className="h-12 w-12 rounded-full overflow-hidden relative z-0 border-2 border-[#E6E5D8] -ml-4">
-                                                                            <img src="https://i.pravatar.cc/150?img=32" alt="Djina" className="w-full h-full object-cover" />
-                                                                        </div>
-                                                                    </div>
-                                                                    <div className="flex flex-col justify-center">
-                                                                        <span className="text-sm font-semibold text-black leading-tight">@family</span>
-                                                                        <span className="text-sm text-black/50 mt-0.5">2years ago</span>
-                                                                    </div>
-                                                                </div>
-
-                                                                <button
-                                                                    onClick={() => setCard6Expanded(true)}
-                                                                    className="shrink-0 self-start sm:self-auto rounded-xl bg-[#F0EFDF] px-6 py-2.5 text-[0.85rem] font-bold text-black transition-colors hover:bg-black/5"
-                                                                >
-                                                                    Read more
-                                                                </button>
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-                                                </motion.div>
-                                            ) : (
-                                                <motion.div
-                                                    key="expanded"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1], delay: 0.1 }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Year & Close Button */}
-                                                    <div className="flex justify-between items-start mb-8">
-                                                        <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                            2024
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setCard6Expanded(false)}
-                                                            className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/50 hover:bg-white/20 hover:text-white transition-colors"
-                                                            aria-label="Close details"
-                                                        >
-                                                            <X size={20} />
-                                                        </button>
-                                                    </div>
-
-                                                    {/* Avatar section (moved to top) */}
-                                                    <div className="flex items-center mb-6">
-                                                        <div className="relative flex items-center">
-                                                            <div className="h-14 w-14 rounded-full bg-[#D1D0C3] relative z-10 flex items-center justify-center border-2 border-[#2B2B2B]">
-                                                                <Home size={24} className="text-[#FAFF00] fill-[#FAFF00]" />
-                                                            </div>
-                                                            <div className="h-14 w-14 rounded-full overflow-hidden relative z-0 border-2 border-[#2B2B2B] -ml-4">
-                                                                <img src="https://i.pravatar.cc/150?img=32" alt="Djina" className="w-full h-full object-cover" />
-                                                            </div>
-                                                        </div>
-                                                        <div className="ml-4">
-                                                            <p className="text-[1.05rem] font-bold text-white leading-none">@family</p>
-                                                            <p className="text-[0.95rem] text-white/50 mt-1">2years ago</p>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Text content */}
-                                                    <h3 className="text-[1.75rem] sm:text-[2rem] lg:text-[1.75rem] sm:text-[2rem] lg:text-[2.5rem] leading-tight font-black tracking-[-0.02em] text-white mb-4">
-                                                        A life-changing year
-                                                    </h3>
-                                                    <p className="text-[1.05rem] leading-relaxed text-white/80 font-medium">
-                                                        I got married. My daughter Djina was born. Suddenly everything I do has a deeper reason behind it. It's no longer just about pushing pixels or writing clean code, it's about building a future for them.
-                                                    </p>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </motion.article>
-                                </CardScrollReveal>
-                            </div>
-
-                            {/* CARD 7 (Right Aligned) */}
-                            <div className="w-full lg:w-[38%] self-end relative z-10 lg:mr-24 mt-10 lg:mt-6">
-                                {/* Premium Checkpoint Line for Card 7 (Left Side) */}
-                                <CheckpointScrollReveal className="absolute -left-4 lg:-left-10 top-0 -bottom-4 w-[2px] rounded-full bg-gradient-to-b from-black/40 via-black/20 to-transparent hidden sm:block pointer-events-none">
-                                    {/* Yellow Endpoint Dot */}
-                                    <div data-straight="true" data-dashed-after="true" className="timeline-anchor absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-[11px] h-[11px] bg-[#FAFF00] rounded-full border-[2px] border-[#2B2B2B]" />
-                                </CheckpointScrollReveal>
-
-                                <CardScrollReveal>
-                                    <motion.article
-                                        layout
-                                        initial={false}
-                                        animate={{
-                                            backgroundColor: card7Expanded ? "#2B2B2B" : "#E6E5D8",
-                                            borderColor: card7Expanded ? "rgba(0,0,0,0)" : "rgba(0,0,0,0.05)"
-                                        }}
-                                        transition={{
-                                            layout: { type: "spring", bounce: 0, duration: 0.65 },
-                                            backgroundColor: { duration: 0.5, ease: "easeInOut" }
-                                        }}
-                                        className="relative w-full rounded-2xl p-8 sm:p-10 shadow-sm overflow-hidden border"
-                                    >
-                                        <AnimatePresence mode="popLayout" initial={false}>
-                                            {!card7Expanded ? (
-                                                <motion.div
-                                                    key="collapsed"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Huge yellow year */}
-                                                    <div className="mb-4">
-                                                        <LineReveal delay={0}>
-                                                            <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                                <RollingYear text="'26" />
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-
-                                                    <div className="relative z-10">
-                                                        <LineReveal delay={50}>
-                                                            <h3 className="text-[1.5rem] leading-tight font-black tracking-[-0.02em] text-black">
-                                                                The journey continues
-                                                            </h3>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={100}>
-                                                            <p className="mt-3 max-w-[24rem] text-[0.95rem] leading-relaxed text-black/70 font-medium">
-                                                                Seven years in. Still obsessed. Now figuring out how AI fits into what I do.
-                                                            </p>
-                                                        </LineReveal>
-
-                                                        <LineReveal delay={150}>
-                                                            <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                                <div className="flex min-w-0 items-center gap-4">
-                                                                    <div className="relative">
-                                                                        <img src="https://i.pravatar.cc/150?img=11" alt="Nenad" className="w-12 h-12 rounded-full object-cover border-2 border-[#E6E5D8]" />
-                                                                        <div className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-[#40C057] rounded-full border-2 border-[#E6E5D8]" />
-                                                                    </div>
-                                                                    <div className="flex flex-col justify-center">
-                                                                        <span className="text-sm font-semibold text-black leading-tight">@nenad</span>
-                                                                        <span className="text-sm text-black/50 mt-0.5">2hours ago</span>
-                                                                    </div>
-                                                                </div>
-
-                                                                <button
-                                                                    onClick={() => setCard7Expanded(true)}
-                                                                    className="shrink-0 self-start sm:self-auto rounded-xl bg-[#F0EFDF] px-6 py-2.5 text-[0.85rem] font-bold text-black transition-colors hover:bg-black/5"
-                                                                >
-                                                                    Read more
-                                                                </button>
-                                                            </div>
-                                                        </LineReveal>
-                                                    </div>
-                                                </motion.div>
-                                            ) : (
-                                                <motion.div
-                                                    key="expanded"
-                                                    initial={{ opacity: 0, filter: "blur(8px)", y: 15 }}
-                                                    animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                                                    exit={{ opacity: 0, filter: "blur(4px)", y: -10, transition: { duration: 0.3, ease: "easeIn" } }}
-                                                    transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1], delay: 0.1 }}
-                                                    className="w-full flex flex-col"
-                                                >
-                                                    {/* Top section: Year & Close Button */}
-                                                    <div className="flex justify-between items-start mb-8">
-                                                        <div className="font-display text-[4rem] sm:text-[5rem] lg:text-[6rem] leading-none font-black tracking-[-0.04em] text-[#FAFF00]">
-                                                            2026
-                                                        </div>
-                                                        <button
-                                                            onClick={() => setCard7Expanded(false)}
-                                                            className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white/50 hover:bg-white/20 hover:text-white transition-colors"
-                                                            aria-label="Close details"
-                                                        >
-                                                            <X size={20} />
-                                                        </button>
-                                                    </div>
-
-                                                    {/* Avatar section (moved to top) */}
-                                                    <div className="flex items-center mb-6">
-                                                        <div className="relative">
-                                                            <img src="https://i.pravatar.cc/150?img=11" alt="Nenad" className="w-14 h-14 rounded-full object-cover border-2 border-[#2B2B2B]" />
-                                                            <div className="absolute bottom-0 right-0 w-4 h-4 bg-[#40C057] rounded-full border-2 border-[#2B2B2B]" />
-                                                        </div>
-                                                        <div className="ml-4">
-                                                            <p className="text-[1.05rem] font-bold text-white leading-none">@nenad</p>
-                                                            <p className="text-[0.95rem] text-white/50 mt-1">2hours ago</p>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Text content */}
-                                                    <h3 className="text-[1.75rem] sm:text-[2rem] lg:text-[1.75rem] sm:text-[2rem] lg:text-[2.5rem] leading-tight font-black tracking-[-0.02em] text-white mb-4">
-                                                        The journey continues
-                                                    </h3>
-                                                    <p className="text-[1.05rem] leading-relaxed text-white/80 font-medium">
-                                                        Seven years in. Still obsessed. Now figuring out how AI fits into what I do. The tools keep changing, but the goal remains the same: building digital experiences that feel human and leave a lasting impression.
-                                                    </p>
-                                                </motion.div>
-                                            )}
-                                        </AnimatePresence>
-                                    </motion.article>
-                                </CardScrollReveal>
-                            </div>
-                        </div>
-                    </section>
-
-                </main>
-            </div>
-
-            {/* ── Full-width Projects Section (breaks out of sidebar layout) ── */}
-            <ProjectsSection projects={PROJECTS} />
-
-            {/* ── Resume sidebar + main content layout ── */}
-            <div
-                className="relative z-20 mx-auto flex max-w-[110rem] gap-8 px-4 sm:px-6 pointer-events-none"
-                style={{ paddingBottom: "7rem" }}
-            >
-                <aside className="hidden w-[clamp(14.5rem,15vw,17rem)] shrink-0 lg:block pointer-events-none" aria-hidden="true" />
-                <main className="min-w-0 flex-1 space-y-20 sm:space-y-28 md:space-y-40 pointer-events-auto">
-
-                    <Reveal><section id="offer" className="scroll-mt-24 text-center">
-                        <SectionLabel>Capabilities overview</SectionLabel>
-                        <p className="mx-auto mt-7 max-w-5xl display-lg">
-                            Strategy, precision, and development combined — turning your vision into a{" "}
-                            <span className="text-primary">powerful digital experience</span> that feels
-                            effortless.
-                        </p>
-                    </section></Reveal>
-
-                    <Reveal><section id="services" className="scroll-mt-24">
-                        <SectionLabel>Services</SectionLabel>
-                        <h2 className="mt-5 max-w-2xl display-lg">
-                            Ways we can work together
-                        </h2>
-                        <div className="mt-12 grid gap-4 md:grid-cols-2">
-                            {SERVICES.map((s, i) => (
-                                <Reveal key={s.title} delay={i * 120} y={30}>
-                                    <article className="rounded-3xl bg-card p-8 transition-all duration-500 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-1 hover:bg-card/80">
-                                        <h3 className="text-xl font-bold">{s.title}</h3>
-                                        <p className="mt-3 body-copy">{s.body}</p>
-                                    </article>
-                                </Reveal>
-                            ))}
-                        </div>
-                    </section></Reveal>
-
-                    <Reveal><section id="clients" className="scroll-mt-24">
-                        <SectionLabel>Clients</SectionLabel>
-                        <h2 className="mt-5 max-w-2xl display-lg">
-                            People who trusted the process
-                        </h2>
-                        <div className="mt-12 grid gap-4 md:grid-cols-3">
-                            {CLIENTS.map((c, i) => (
-                                <Reveal key={c.name} delay={i * 150} y={30} as="figure">
-                                    <figure className="rounded-3xl bg-card p-7 transition-all duration-500 hover:shadow-lg hover:shadow-black/10 hover:-translate-y-1 h-full">
-                                        <blockquote className="text-[0.95rem] leading-[1.6]">"{c.quote}"</blockquote>
-                                        <figcaption className="mt-5 flex items-center gap-3">
-                                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-dark text-xs font-bold text-surface-dark-foreground">
-                                                {c.name
-                                                    .split(" ")
-                                                    .map((w) => w[0])
-                                                    .join("")}
-                                            </span>
-                                            <div className="min-w-0">
-                                                <p className="truncate text-sm font-bold">{c.name}</p>
-                                                <p className="truncate text-xs text-muted-foreground">{c.role}</p>
-                                            </div>
-                                        </figcaption>
-                                    </figure>
-                                </Reveal>
-                            ))}
-                        </div>
-                    </section></Reveal>
-
-                    <Reveal><section id="faq" className="scroll-mt-24">
-                        <SectionLabel>FAQ</SectionLabel>
-                        <h2 className="mt-5 max-w-lg display-lg">Got any questions?</h2>
-                        <div className="mt-12">
-                            <Faq />
-                        </div>
-                    </section></Reveal>
-
-                    <Reveal><section
-                        id="contact"
-                        className="scroll-mt-24 rounded-[1.5rem] sm:rounded-[2rem] bg-surface-dark px-5 sm:px-8 py-14 sm:py-20 text-center"
-                    >
-                        <h2 className="mx-auto max-w-3xl display-lg text-surface-dark-foreground">
-                            Let's build something worth showing off.
-                        </h2>
-                        <p className="mx-auto mt-6 max-w-md text-[0.9375rem] leading-[1.62] text-surface-dark-foreground/60">
-                            Currently taking on two new projects a month. Tell me what you're building and I'll
-                            tell you honestly whether I'm the right fit.
-                        </p>
-                        <a
-                            href="mailto:hello@afish.com"
-                            className="mt-8 inline-block rounded-lg bg-primary px-8 py-4 font-display text-sm font-black text-primary-foreground transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/30 hover:scale-[1.02]"
-                        >
-                            Book a Call
-                        </a>
-                    </section></Reveal>
-
-                    <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-8 text-xs text-muted-foreground">
-                        <p>© {new Date().getFullYear()} afish. All rights reserved.</p>
-                        <p>Designed and built end to end.</p>
-                    </footer>
-                </main>
-            </div>
+                        <Faq />
+                    </div>
+                </div>
+            </main>
         </div>
-    );
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-    return (
-        <span className="inline-block rounded-full bg-card px-3.5 py-1.5 text-[0.65rem] font-bold tracking-[0.18em] text-muted-foreground uppercase">
-            {children}
-        </span>
     );
 }
 

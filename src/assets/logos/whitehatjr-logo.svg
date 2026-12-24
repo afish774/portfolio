@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 24 406 392" role="img" aria-label="WhiteHat Jr.">
+  <title>WhiteHat Jr.</title>
+  <!-- Ascending orange bars (behind cyan descending bars to form the folded W ribbon) -->
+  <line x1="270" y1="368" x2="360" y2="170" stroke="#FFA000" stroke-width="60" stroke-linecap="round" />
+  <line x1="150" y1="368" x2="210" y2="237" stroke="#FFA000" stroke-width="60" stroke-linecap="round" />
+  <!-- Descending cyan bars -->
+  <line x1="210" y1="237" x2="270" y2="368" stroke="#00B8D4" stroke-width="60" stroke-linecap="round" />
+  <line x1="90" y1="240" x2="150" y2="368" stroke="#00B8D4" stroke-width="60" stroke-linecap="round" />
+  <!-- Rocket launching off the top-right bar -->
+  <g transform="translate(405 86) rotate(26)">
+    <!-- Fins -->
+    <path fill="#FFA000" d="M-24 14 L-36 32 C-37 34 -35 36 -33 35 L-18 28 Z" />
+    <path fill="#FFA000" d="M24 14 L36 32 C37 34 35 36 33 35 L18 28 Z" />
+    <!-- Body -->
+    <path fill="#FFA000" d="M0 -56 C16 -36 22 -14 22 10 L18 28 L-18 28 L-22 10 C-22 -14 -16 -36 0 -56 Z" />
+    <!-- Porthole window -->
+    <circle cx="0" cy="-18" r="9.5" fill="#FFFFFF" />
+    <!-- Three thruster trails -->
+    <line x1="-13" y1="36" x2="-13" y2="54" stroke="#FFA000" stroke-width="10" stroke-linecap="round" />
+    <line x1="0" y1="36" x2="0" y2="48" stroke="#FFA000" stroke-width="10" stroke-linecap="round" />
+    <line x1="13" y1="36" x2="13" y2="54" stroke="#FFA000" stroke-width="10" stroke-linecap="round" />
+  </g>
+</svg>

@@ -63,33 +63,35 @@
     --color-surface-dark-foreground: var(--surface-dark-foreground);
     --font-display: var(--font-display);
     --font-sans: var(--font-body);
+    --font-wordmark: var(--font-wordmark);
 }
 
 :root {
     --radius: 0.5rem;
-    --background: oklch(0.852 0.021 103);
-    --foreground: oklch(0.172 0.004 107);
-    --card: oklch(0.917 0.011 107);
-    --card-foreground: oklch(0.172 0.004 107);
-    --popover: oklch(0.94 0.012 107);
-    --popover-foreground: oklch(0.172 0.004 107);
-    --primary: oklch(0.967 0.204 110.3);
-    --primary-foreground: oklch(0.172 0.004 107);
-    --secondary: oklch(0.172 0.004 107);
+    --background: oklch(0.853 0.0235 96);
+    --foreground: oklch(0.115 0.004 100);
+    --card: oklch(0.8836 0.0205 97.6);
+    --card-foreground: oklch(0.115 0.004 100);
+    --popover: oklch(0.9297 0.0213 106.8);
+    --popover-foreground: oklch(0.115 0.004 100);
+    --primary: oklch(0.9663 0.2043 110.6);
+    --primary-foreground: oklch(0.115 0.004 100);
+    --secondary: oklch(0.145 0.004 100);
     --secondary-foreground: oklch(0.95 0.01 95);
-    --muted: oklch(0.886 0.022 109.7);
-    --muted-foreground: oklch(0.518 0.012 107);
-    --accent: oklch(0.967 0.204 110.3);
-    --accent-foreground: oklch(0.172 0.004 107);
+    --muted: oklch(0.865 0.02 100);
+    --muted-foreground: oklch(0.45 0.012 100);
+    --accent: oklch(0.9663 0.2043 110.6);
+    --accent-foreground: oklch(0.115 0.004 100);
     --destructive: oklch(0.577 0.245 27.325);
     --destructive-foreground: oklch(0.984 0.003 247.858);
-    --border: oklch(0.80 0.02 105);
-    --input: oklch(0.80 0.02 105);
-    --ring: oklch(0.967 0.204 110.3);
+    --border: oklch(0.79 0.02 100);
+    --input: oklch(0.79 0.02 100);
+    --ring: oklch(0.9663 0.2043 110.6);
     --surface-dark: oklch(0.155 0.004 107);
     --surface-dark-foreground: oklch(0.955 0.006 107);
-    --font-display: "Archivo", system-ui, sans-serif;
-    --font-body: "Archivo", system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-wordmark: "Archivo", "Plus Jakarta Sans", system-ui, sans-serif;
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
@@ -142,7 +144,6 @@
 
 @layer base {
     html {
-        scroll-behavior: smooth;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: none;
     }
@@ -156,11 +157,13 @@
         color: var(--color-foreground);
         font-family: var(--font-body);
         font-size: 0.9375rem;
-        line-height: 1.62;
-        letter-spacing: 0;
-        overflow-x: hidden;
+        line-height: 1.6;
+        letter-spacing: -0.012em;
+        overflow-x: clip;
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
+        font-feature-settings: "cv02", "cv03", "cv04", "cv11";
         overscroll-behavior: none;
     }
 
@@ -170,7 +173,7 @@
     h4 {
         font-family: var(--font-display);
         font-weight: 800;
-        letter-spacing: 0;
+        letter-spacing: -0.035em;
         text-wrap: balance;
     }
 
@@ -260,7 +263,7 @@ html.lenis body {
 }
 
 .lenis.lenis-stopped {
-    overflow: hidden;
+    overscroll-behavior: none;
 }
 
 .lenis.lenis-scrolling iframe {
@@ -269,8 +272,100 @@ html.lenis body {
 
 /* Disable marquee animation for users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto !important;
+    }
+
     .marquee-track {
         animation: none;
+    }
+}
+
+/* Projects keeps the shared content patterns while supplying its own dark palette. */
+.portfolio-content-system.projects-content-theme {
+    --content-ink: var(--surface-dark-foreground);
+    --content-muted: color-mix(in oklab, var(--surface-dark-foreground) 68%, transparent);
+    --content-surface: #111110;
+    --content-border: rgb(255 255 255 / 10%);
+    --content-accent: var(--primary);
+    --content-radius: 1.5rem;
+    --projects-content-left: calc(clamp(0.9rem, 1.41vw, 1.75rem) + clamp(14.8rem, 14.85vw, 18rem) + clamp(2rem, 4.2vw, 5.25rem));
+}
+
+.projects-content-theme .project-card {
+    color: var(--content-ink);
+    contain: layout style paint;
+    transition: border-color 300ms ease;
+}
+
+.projects-content-theme .projects-line-reveal {
+    transform: translate3d(0, 108%, 0);
+    transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.projects-content-theme .projects-line-reveal.is-visible {
+    transform: translate3d(0, 0, 0);
+}
+
+.projects-content-theme .project-card:hover {
+    border-color: rgb(255 255 255 / 18%);
+}
+
+.projects-content-theme .project-card:focus-visible {
+    position: relative;
+    z-index: 2;
+    outline: 3px solid var(--content-accent);
+    outline-offset: 4px;
+}
+
+.projects-content-theme .project-tags {
+    max-width: calc(100% - 2.75rem);
+}
+
+.projects-content-theme .projects-scrollport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 1.5rem;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.projects-content-theme .projects-scrollport::-webkit-scrollbar {
+    display: none;
+}
+
+.projects-content-theme .projects-scrollport:focus-visible {
+    outline: 2px solid var(--content-accent);
+    outline-offset: 3px;
+}
+
+@media (min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    .projects-content-theme .projects-scrollport {
+        overflow-x: clip;
+        scroll-snap-type: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .projects-content-theme .project-card,
+    .projects-content-theme .project-card img,
+    .projects-content-theme .project-arrow,
+    .projects-content-theme .project-arrow svg,
+    .projects-content-theme .projects-line-reveal {
+        transition: none !important;
+    }
+
+    .projects-content-theme .projects-line-reveal {
+        transform: none !important;
+    }
+
+    .projects-content-theme .project-card:hover,
+    .projects-content-theme .project-card:hover img,
+    .projects-content-theme .project-card:hover .project-arrow,
+    .projects-content-theme .project-card:focus-visible .project-arrow {
+        transform: none !important;
     }
 }
 
@@ -283,4 +378,439 @@ html,
 body {
     -ms-overflow-style: none;
     scrollbar-width: none;
+}
+
+/* Shared language for content after the project gallery. These aliases are
+   scoped here so the production Hero/sidebar tokens remain untouched. */
+.portfolio-content-system {
+    --content-ink: var(--foreground);
+    --content-muted: var(--muted-foreground);
+    --content-surface: var(--card);
+    --content-border: color-mix(in oklab, var(--foreground) 10%, transparent);
+    --content-accent: var(--primary);
+    --content-radius: 1.25rem;
+}
+
+.portfolio-content-system .pc-label {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--content-border);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--content-surface) 78%, transparent);
+    padding: 0.4rem 0.8rem;
+    color: var(--content-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.2;
+    text-transform: uppercase;
+}
+
+.portfolio-content-system .pc-display {
+    font-size: clamp(2.25rem, 4.4vw, 3.75rem);
+    font-weight: 800;
+    line-height: 0.97;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
+}
+
+.portfolio-content-system .pc-section-heading {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.038em;
+    text-wrap: balance;
+}
+
+.portfolio-content-system .pc-copy {
+    color: var(--content-muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+}
+
+/* Ways I Work section: Apple-grade masked line rise & ambient architectural micro-motion */
+.ways-i-work-section .wiw-line-reveal {
+    transform: translate3d(0, 108%, 0);
+    transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ways-i-work-section .wiw-line-reveal.is-visible {
+    transform: translate3d(0, 0, 0);
+}
+
+.ways-i-work-section .wiw-slab [data-wiw-slab-inner] {
+    will-change: transform;
+}
+
+@keyframes wiw-signal-flow {
+    0% {
+        stroke-dashoffset: 158;
+    }
+
+    100% {
+        stroke-dashoffset: 0;
+    }
+}
+
+.ways-i-work-section .wiw-flow-line {
+    animation: wiw-signal-flow 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.ways-i-work-section .wiw-flow-delay-1 {
+    animation-delay: 0.65s;
+}
+
+.ways-i-work-section .wiw-flow-delay-2 {
+    animation-delay: 1.3s;
+}
+
+@keyframes wiw-scan-clip {
+
+    0%,
+    12% {
+        clip-path: inset(0 0 0 58%);
+    }
+
+    46%,
+    58% {
+        clip-path: inset(0 0 0 28%);
+    }
+
+    88%,
+    100% {
+        clip-path: inset(0 0 0 58%);
+    }
+}
+
+@keyframes wiw-scan-bar {
+
+    0%,
+    12% {
+        left: 58%;
+    }
+
+    46%,
+    58% {
+        left: 28%;
+    }
+
+    88%,
+    100% {
+        left: 58%;
+    }
+}
+
+.ways-i-work-section .wiw-scan-mask {
+    clip-path: inset(0 0 0 58%);
+    animation: wiw-scan-clip 6.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.ways-i-work-section .wiw-scan-mask.wiw-scan-static {
+    animation: none;
+    clip-path: inset(0 0 0 46%);
+}
+
+.ways-i-work-section .wiw-scan-line {
+    left: 58%;
+    animation: wiw-scan-bar 6.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.ways-i-work-section .wiw-scan-line.wiw-scan-line-static {
+    animation: none;
+    left: 46%;
+}
+
+.portfolio-content-system .pc-copy-on-dark {
+    color: color-mix(in oklab, var(--surface-dark-foreground) 62%, transparent);
+}
+
+.portfolio-content-system .pc-content-width {
+    width: min(100%, 72rem);
+    margin-inline: auto;
+}
+
+.portfolio-content-system .pc-section-space {
+    margin-block: clamp(4rem, 8vw, 7rem);
+}
+
+.portfolio-content-system .pc-card {
+    border: 1px solid var(--content-border);
+    border-radius: var(--content-radius);
+    background: var(--content-surface);
+    transition: border-color 220ms ease, background-color 220ms ease, transform 220ms ease;
+}
+
+.portfolio-content-system .pc-card:hover {
+    border-color: color-mix(in oklab, var(--content-accent) 24%, var(--content-border));
+    transform: translateY(-2px);
+}
+
+.portfolio-content-system .pc-card-secondary {
+    border: 1px solid var(--content-border);
+    border-radius: var(--content-radius);
+    background: color-mix(in oklab, var(--content-surface) 72%, var(--background));
+}
+
+#faq .faq-item button:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--primary);
+    outline-offset: -3px;
+}
+
+.portfolio-content-system .pc-accent {
+    color: var(--content-accent);
+}
+
+.portfolio-content-system .pc-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    background: var(--content-accent);
+    padding: 0.9rem 1.75rem;
+    color: var(--primary-foreground);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 800;
+    transition: box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.portfolio-content-system .pc-cta-primary:hover {
+    box-shadow: 0 10px 24px color-mix(in oklab, var(--content-accent) 22%, transparent);
+}
+
+.portfolio-content-system .pc-cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--content-border);
+    border-radius: 0.75rem;
+    background: transparent;
+    padding: 0.9rem 1.75rem;
+    color: var(--content-ink);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.portfolio-content-system .pc-cta-secondary:hover {
+    border-color: color-mix(in oklab, var(--content-accent) 40%, var(--content-border));
+    background: color-mix(in oklab, var(--content-accent) 8%, transparent);
+}
+
+.portfolio-content-system :where(a, button):focus-visible {
+    outline: 2px solid var(--content-accent);
+    outline-offset: 3px;
+}
+
+#about .journey-control {
+    min-height: 44px;
+}
+
+#about .journey-control:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+}
+
+/* About Journey checkpoint dot ignition — dim before thread arrives, vivid #FAFF00 on touch */
+#about .timeline-anchor {
+    background-color: #c8c7b8;
+    border-color: rgba(17, 17, 17, 0.28);
+    opacity: 0.52;
+    transform: translate(-50%, 50%) scale(0.8);
+    transition:
+        background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#about .timeline-anchor[data-lit="true"] {
+    background-color: #faff00;
+    border-color: #111111;
+    opacity: 1;
+    transform: translate(-50%, 50%) scale(1);
+    box-shadow: 0 0 0 3px rgba(250, 255, 0, 0.16);
+}
+
+#about .journey-card {
+    background-color: rgba(229, 228, 215, 0.88);
+    border-color: rgba(10, 10, 10, 0.03);
+    box-shadow: 0 2px 18px rgba(0, 0, 0, 0.02);
+    transition:
+        background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#about .journey-card:hover {
+    border-color: rgba(10, 10, 10, 0.1);
+}
+
+#about .journey-card[data-expanded="true"] {
+    background-color: rgba(38, 38, 36, 0.98);
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+@keyframes journeyFaceIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+#about .journey-face-in {
+    animation: journeyFaceIn 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* What You Get section: masked line rise & smooth capability pill morphing */
+.what-you-get-section .wyg-line-reveal {
+    transform: translate3d(0, 108%, 0);
+    transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.what-you-get-section .wyg-line-reveal.is-visible {
+    transform: translate3d(0, 0, 0);
+}
+
+.what-you-get-section .wyg-pill-surface {
+    transition:
+        width 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        padding 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 380ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 200ms ease;
+    will-change: width, height, transform;
+}
+
+/* ── Hero Intro GPU Compositor Animations (Zero JS Main-Thread Jank) ── */
+@keyframes heroWmSweep {
+    0% {
+        transform: translate3d(96vw, 0, 0);
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes heroWmLift {
+    0% {
+        transform: translate3d(0, 22svh, 0);
+    }
+    100% {
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes heroWmLetter {
+    0% {
+        transform: scale3d(1, 0, 1);
+    }
+    100% {
+        transform: scale3d(1, 1, 1);
+    }
+}
+
+@keyframes heroPortraitIn {
+    0% {
+        opacity: 0;
+        transform: scale3d(1.03, 1.03, 1);
+    }
+    100% {
+        opacity: 1;
+        transform: scale3d(1, 1, 1);
+    }
+}
+
+@keyframes heroFadeUp {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, var(--hero-y, 12px), 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.hero-wm-lift {
+    animation: heroWmLift 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.64s backwards;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.hero-wm-sweep {
+    animation: heroWmSweep 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.08s backwards;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.hero-wm-letter {
+    transform-origin: 50% 88%;
+    animation: heroWmLetter 0.44s cubic-bezier(0.16, 1, 0.3, 1) var(--wm-delay, 0.08s) backwards;
+    will-change: transform;
+    backface-visibility: hidden;
+}
+
+.hero-portrait-in {
+    transform-origin: 50% 100%;
+    animation: heroPortraitIn 0.82s cubic-bezier(0.22, 1, 0.36, 1) 0.74s backwards;
+    will-change: transform, opacity;
+}
+
+.hero-fade-up {
+    animation: heroFadeUp var(--hero-dur, 0.54s) cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 0s) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-wm-lift,
+    .hero-wm-sweep,
+    .hero-wm-letter,
+    .hero-portrait-in,
+    .hero-fade-up,
+    #about .journey-face-in {
+        animation: none !important;
+    }
+
+    .what-you-get-section .wyg-line-reveal,
+    .what-you-get-section .wyg-pill-surface,
+    .ways-i-work-section .wiw-line-reveal,
+    .ways-i-work-section .wiw-fab,
+    .ways-i-work-section .wiw-fab svg {
+        transition: none !important;
+    }
+
+    .ways-i-work-section .wiw-flow-line,
+    .ways-i-work-section .wiw-scan-mask,
+    .ways-i-work-section .wiw-scan-line {
+        animation: none !important;
+    }
+
+    .what-you-get-section .wyg-line-reveal,
+    .ways-i-work-section .wiw-line-reveal {
+        transform: none !important;
+    }
+
+    .portfolio-content-system .pc-card,
+    .portfolio-content-system .pc-cta-primary,
+    .portfolio-content-system .pc-cta-secondary {
+        transition: none;
+    }
+
+    .portfolio-content-system .pc-card:hover,
+    .portfolio-content-system .pc-cta-primary:hover,
+    .portfolio-content-system .pc-cta-secondary:hover {
+        transform: none;
+    }
 }

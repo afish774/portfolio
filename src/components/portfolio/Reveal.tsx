@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useInView, useScroll, useTransform, useSpring } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode, type TransitionEvent } from "react";
+import { motion, useInView, useReducedMotion, useScroll, useTransform, useSpring } from "framer-motion";
 
 type Props = {
     children: ReactNode;
@@ -19,18 +19,22 @@ type Props = {
 export function Reveal({ children, className = "", delay = 0, y = 28, x = 0, scale = 1, rotate = 0, as = "div" }: Props) {
     const ref = useRef<HTMLElement | null>(null);
     const [shown, setShown] = useState(false);
+    const [isAnimating, setIsAnimating] = useState(false);
+    const shouldReduceMotion = useReducedMotion();
 
     useEffect(() => {
         const el = ref.current;
         if (!el) return;
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        if (shouldReduceMotion) {
             setShown(true);
+            setIsAnimating(false);
             return;
         }
         const io = new IntersectionObserver(
             (entries) => {
                 for (const e of entries) {
                     if (e.isIntersecting) {
+                        setIsAnimating(true);
                         setShown(true);
                         io.disconnect();
                     }
@@ -40,22 +44,33 @@ export function Reveal({ children, className = "", delay = 0, y = 28, x = 0, sca
         );
         io.observe(el);
         return () => io.disconnect();
-    }, []);
+    }, [shouldReduceMotion]);
 
     const Tag = as as any;
-    const transform = shown
+    const isVisible = Boolean(shouldReduceMotion || shown);
+    const hasTransform = x !== 0 || y !== 0 || scale !== 1 || rotate !== 0;
+    const transform = isVisible
         ? "none"
         : `translate3d(${x}px, ${y}px, 0) scale(${scale}) rotate(${rotate}deg)`;
+    const handleTransitionEnd = (event: TransitionEvent<HTMLElement>) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.propertyName === (hasTransform ? "transform" : "opacity")) {
+            setIsAnimating(false);
+        }
+    };
+
     return (
         <Tag
             ref={ref as any}
             className={className}
+            onTransitionEnd={handleTransitionEnd}
             style={{
-                opacity: shown ? 1 : 0,
+                opacity: isVisible ? 1 : 0,
                 transform,
-                filter: shown ? "none" : "blur(6px)",
-                transition: `opacity 0.8s cubic-bezier(0.16,1,0.3,1) ${delay}ms, transform 0.9s cubic-bezier(0.16,1,0.3,1) ${delay}ms, filter 0.8s ease ${delay}ms`,
-                willChange: "opacity, transform",
+                transition: shouldReduceMotion
+                    ? "none"
+                    : `opacity 0.8s cubic-bezier(0.16,1,0.3,1) ${delay}ms, transform 0.9s cubic-bezier(0.16,1,0.3,1) ${delay}ms`,
+                willChange: isAnimating && !shouldReduceMotion ? "opacity, transform" : "auto",
             }}
         >
             {children}
@@ -95,6 +110,7 @@ export function RevealGroup({
 
 export function LineReveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
     const ref = useRef<HTMLSpanElement>(null);
+    const shouldReduceMotion = useReducedMotion();
 
     // We use the delay as a pseudo-stagger by shifting the start offset.
     // We use the delay as a pseudo-stagger by shifting the start offset.
@@ -108,7 +124,7 @@ export function LineReveal({ children, delay = 0, className = "" }: { children: 
         offset: [`start ${offsetStart}%`, `start ${offsetEnd}%`]
     });
 
-    const y = useTransform(scrollYProgress, [0, 1], ["110%", "0%"]);
+    const y = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? ["0%", "0%"] : ["110%", "0%"]);
 
     return (
         <span ref={ref} className={`block overflow-hidden ${className}`}>
@@ -124,12 +140,17 @@ export function LineReveal({ children, delay = 0, className = "" }: { children: 
 
 export function RollingYear({ text, className = "" }: { text: string; className?: string }) {
     const ref = useRef<HTMLSpanElement>(null);
+    const shouldReduceMotion = useReducedMotion();
     const { scrollYProgress } = useScroll({
         target: ref,
         offset: ["start 95%", "start 75%"] // Finishes faster (at 75% instead of 60%)
     });
 
     const characters = text.split("");
+
+    if (shouldReduceMotion) {
+        return <span ref={ref} className={`inline-flex ${className}`}>{text}</span>;
+    }
 
     return (
         <span ref={ref} className={`inline-flex overflow-hidden ${className}`} style={{ height: "1em", lineHeight: "1em" }}>
@@ -181,6 +202,7 @@ function DigitColumn({ column, progress, index }: { column: number[], progress: 
 
 export function CardScrollReveal({ children, className = "" }: { children: ReactNode; className?: string }) {
     const ref = useRef<HTMLDivElement>(null);
+    const shouldReduceMotion = useReducedMotion();
     const { scrollYProgress } = useScroll({
         target: ref,
         // Start animation when the top of the card is 90% down the screen.
@@ -195,10 +217,8 @@ export function CardScrollReveal({ children, className = "" }: { children: React
         restDelta: 0.001
     });
 
-    const y = useTransform(smoothProgress, [0, 1], [120, 0]);
-    const opacity = useTransform(smoothProgress, [0, 1], [0, 1]);
-    const scale = useTransform(smoothProgress, [0, 1], [0.9, 1]);
-    const rotateX = useTransform(smoothProgress, [0, 1], [12, 0]);
+    const y = useTransform(smoothProgress, [0, 1], shouldReduceMotion ? [0, 0] : [36, 0]);
+    const opacity = useTransform(smoothProgress, [0, 1], shouldReduceMotion ? [1, 1] : [0, 1]);
 
     return (
         <motion.div
@@ -207,10 +227,7 @@ export function CardScrollReveal({ children, className = "" }: { children: React
             style={{
                 y,
                 opacity,
-                scale,
-                rotateX,
                 transformOrigin: "50% 100%",
-                perspective: 1200,
                 willChange: "transform, opacity"
             }}
         >
@@ -221,6 +238,7 @@ export function CardScrollReveal({ children, className = "" }: { children: React
 
 export function CheckpointScrollReveal({ children, className = "" }: { children: ReactNode; className?: string }) {
     const ref = useRef<HTMLDivElement>(null);
+    const shouldReduceMotion = useReducedMotion();
     const { scrollYProgress } = useScroll({
         target: ref,
         offset: ["start 90%", "start 50%"]
@@ -233,9 +251,8 @@ export function CheckpointScrollReveal({ children, className = "" }: { children:
     });
 
     // Perfectly mirror the CardScrollReveal for a seamless attached feel
-    const y = useTransform(smoothProgress, [0, 1], [120, 0]);
-    const opacity = useTransform(smoothProgress, [0, 1], [0, 1]);
-    const scale = useTransform(smoothProgress, [0, 1], [0.9, 1]);
+    const y = useTransform(smoothProgress, [0, 1], shouldReduceMotion ? [0, 0] : [36, 0]);
+    const opacity = useTransform(smoothProgress, [0, 1], shouldReduceMotion ? [1, 1] : [0, 1]);
 
     return (
         <motion.div
@@ -244,7 +261,6 @@ export function CheckpointScrollReveal({ children, className = "" }: { children:
             style={{
                 y,
                 opacity,
-                scale,
                 transformOrigin: "50% 100%",
                 willChange: "transform, opacity"
             }}
@@ -256,6 +272,7 @@ export function CheckpointScrollReveal({ children, className = "" }: { children:
 
 export function PremiumLineReveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
     const ref = useRef<HTMLSpanElement>(null);
+    const shouldReduceMotion = useReducedMotion();
     
     const offsetStart = 85 - (delay / 25);
     const offsetEnd = offsetStart - 15;
@@ -271,7 +288,7 @@ export function PremiumLineReveal({ children, delay = 0, className = "" }: { chi
         restDelta: 0.001
     });
 
-    const y = useTransform(smoothProgress, [0, 1], ["110%", "0%"]);
+    const y = useTransform(smoothProgress, [0, 1], shouldReduceMotion ? ["0%", "0%"] : ["110%", "0%"]);
 
     return (
         <span ref={ref} className={`block overflow-hidden ${className}`}>

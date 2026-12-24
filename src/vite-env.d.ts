@@ -14,3 +14,8 @@ declare module '*?format=webp&quality=85&w=900' {
   const src: string
   export default src
 }
+
+declare module '*?format=webp&quality=88&w=1000' {
+  const src: string
+  export default src
+}

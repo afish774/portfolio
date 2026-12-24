@@ -17,8 +17,8 @@ const SECTIONS: { id: string; label: string; Icon: LucideIcon }[] = [
     { id: "about", label: "ABOUT ME", Icon: CircleUserRound },
     { id: "projects", label: "PROJECTS", Icon: BriefcaseBusiness },
     { id: "offer", label: "WHAT YOU GET", Icon: Layers3 },
-    { id: "services", label: "SERVICES", Icon: Zap },
-    { id: "clients", label: "CLIENTS", Icon: UsersRound },
+    { id: "work", label: "WAYS I WORK", Icon: Zap },
+    { id: "standards", label: "STANDARDS", Icon: UsersRound },
     { id: "faq", label: "FAQ", Icon: CircleHelp },
 ];
 
@@ -60,14 +60,19 @@ export function SidebarNav() {
                         NESH<sup>®</sup>
                     </span>
                     <div className="flex gap-1">
-                        {["X", "in"].map((s) => (
+                        {[
+                            { id: "ig", label: "Instagram", href: "https://www.instagram.com/afish_m.a/" },
+                            { id: "in", label: "LinkedIn", href: "https://www.linkedin.com/in/afish-abdul-kader/" },
+                        ].map((s) => (
                             <a
-                                key={s}
-                                href="#contact"
-                                aria-label={`Social ${s}`}
-                                className="grid h-6 w-6 place-items-center rounded-md bg-surface-dark text-[0.6rem] font-bold text-surface-dark-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                                key={s.id}
+                                href={s.href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={s.label}
+                                className="grid h-6 w-6 place-items-center rounded-md bg-surface-dark text-[0.6rem] font-bold text-surface-dark-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary hover:text-primary-foreground"
                             >
-                                {s}
+                                {s.id}
                             </a>
                         ))}
                     </div>
@@ -166,7 +171,7 @@ export function SidebarNav() {
             </button>
 
             <a
-                href="#contact"
+                href="mailto:hello@afish.com"
                 data-slot="cta"
                 className="rounded-xl bg-primary py-3 text-center font-display text-sm font-black text-primary-foreground transition-transform hover:-translate-y-0.5"
             >

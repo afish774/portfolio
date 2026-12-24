@@ -3,75 +3,119 @@ import { motion, useScroll, useTransform, useInView } from "framer-motion";
 import { RollingYear } from "./Reveal";
 
 /* ------------------------------------------------------------------ */
-/*  Timeline data – matches the 6 cards from heynesh.com reference    */
+/*  Timeline data – AFISH AI Engineering Journey                      */
 /* ------------------------------------------------------------------ */
 
 export const TIMELINE_DATA = [
     {
-        year: "'19",
-        title: "Starting out with my brother",
-        body: "My brother Stefan showed me Webflow. I bothered him with questions for three months straight. He probably regrets it.",
-        handle: "@stefan",
-        when: "7years ago",
-        initials: "ST",
-    },
-    {
         year: "'20",
-        title: "First freelance steps",
-        body: "First real client. First real panic. Working for yourself and working for someone else are completely different.",
-        handle: "@webflow",
-        when: "6years ago",
-        initials: "WF",
+        title: "Where code first clicked",
+        body: "Started with WhiteHat Jr., learning the fundamentals of machine learning and full-stack development from scratch.",
+        handle: "@whitehatjr",
+        when: "First spark",
+        initials: "WJ",
     },
     {
         year: "'21",
-        title: "Beyond what I knew",
-        body: "A biotech project that made me think this isn't possible in Webflow. Turns out it was.",
-        handle: "@fiftyseven",
-        when: "5years ago",
-        initials: "F/S",
-    },
-    {
-        year: "'22",
-        title: "Leveling up",
-        body: "The year animations and CMS stopped being extras and started shaping how every project feels.",
-        handle: "@gsap",
-        when: "4years ago",
-        initials: "GS",
+        title: "Choosing Computer Science",
+        body: "Took admission in Higher Secondary Computer Science, building a disciplined foundation in programming and logic.",
+        handle: "@computerscience",
+        when: "Higher secondary",
+        initials: "CS",
     },
     {
         year: "'23",
-        title: "From trust to referrals",
-        body: "No pitch. No portfolio review. Just clients telling people 'work with Nenad.' That hit different.",
-        handle: "@clients",
-        when: "3years ago",
-        initials: "CL",
+        title: "Going deep on AI & Robotics",
+        body: "Joined BCA in Artificial Intelligence, Machine Learning & Robotics at Yenepoya (Deemed to be University), Bengaluru.",
+        handle: "@yenepoya",
+        when: "BCA · AI & ML",
+        initials: "YU",
     },
     {
         year: "'24",
-        title: "A life-changing year",
-        body: "I got married. My daughter Djina was born. Suddenly everything I do has a deeper reason behind it.",
-        handle: "@family",
-        when: "2years ago",
-        initials: "FM",
+        title: "Inside the hackathon arena",
+        body: "Volunteered at the National-Level IBM College Hackathon, watching teams turn raw ideas into demos under pressure.",
+        handle: "@ibm_ice",
+        when: "Volunteer",
+        initials: "IBM",
+    },
+    {
+        year: "'24",
+        title: "First AI build & 3rd Prize",
+        body: "Built my first real-world Gemini API chatbot and Dialogue Corpus technical paper—winning 3rd Prize at IBM ICE Day.",
+        handle: "@ibm_iceday",
+        when: "3rd Prize",
+        initials: "AI",
+    },
+    {
+        year: "'25",
+        title: "First sprint as a competitor",
+        body: "Stepped off the sidelines to compete as a team member in my first hackathon, hosted by Replit in Bengaluru.",
+        handle: "@replit",
+        when: "Bengaluru",
+        initials: "RP",
+    },
+    {
+        year: "'26",
+        title: "First virtual internship at TCS",
+        body: "Completed my first virtual internship with TCS, automating emotion detection from textual comments and feedback.",
+        handle: "@tcs",
+        when: "Virtual Intern",
+        initials: "TCS",
+    },
+    {
+        year: "'26",
+        title: "National Hackathon Finalist",
+        body: "Selected for the 2026 IBM National Hackathon Finals at AURO University, Gujarat—competing on a national stage.",
+        handle: "@auro_ibm",
+        when: "2026 Finalist",
+        initials: "26",
+    },
+    {
+        year: "'26",
+        title: "MERN Stack dev internship",
+        body: "Completed a 3-month MERN Stack Developer internship at Tron Academy, shipping production full-stack web apps.",
+        handle: "@tronacademy",
+        when: "3-Month Intern",
+        initials: "TR",
+    },
+    {
+        year: "'26",
+        title: "Dual graduation in AI & ML",
+        body: "Graduated with my BCA in AI, ML & Robotics alongside the IBM Artificial Intelligence & Machine Learning program.",
+        handle: "@bca_ibm",
+        when: "AI & ML Grad",
+        initials: "ML",
+    },
+    {
+        year: "'26",
+        title: "The journey continues",
+        body: "Still curious, still shipping—deepening my craft in applied AI engineering, agentic workflows, and automations.",
+        handle: "@afish774",
+        when: "Current chapter",
+        initials: "AF",
     },
 ];
 
 /* ------------------------------------------------------------------ */
-/*  Card positioning – matching reference frame analysis               */
-/*  right / center-left alternating pattern from frames                */
+/*  Card positioning – right / center-left alternating pattern         */
 /* ------------------------------------------------------------------ */
 
 const CARD_LAYOUT: Array<{
     side: "right" | "left";
     posClass: string;
 }> = [
-    { side: "right",  posClass: "lg:ml-auto lg:mr-[3%]" },    // '19 - right
-    { side: "left",   posClass: "lg:ml-[8%] lg:mr-auto" },    // '20 - center-left
-    { side: "left",   posClass: "lg:ml-[5%] lg:mr-auto" },    // '21 - center-left
-    { side: "right",  posClass: "lg:ml-auto lg:mr-[5%]" },    // '22 - right
-    { side: "right",  posClass: "lg:ml-auto lg:mr-[3%]" },    // '23 - right
-    { side: "left",   posClass: "lg:ml-[5%] lg:mr-auto" },    // '24 - center-left
+    { side: "right",  posClass: "lg:ml-auto lg:mr-[3%]" },
+    { side: "left",   posClass: "lg:ml-[8%] lg:mr-auto" },
+    { side: "left",   posClass: "lg:ml-[5%] lg:mr-auto" },
+    { side: "right",  posClass: "lg:ml-auto lg:mr-[5%]" },
+    { side: "right",  posClass: "lg:ml-auto lg:mr-[3%]" },
+    { side: "left",   posClass: "lg:ml-[5%] lg:mr-auto" },
+    { side: "right",  posClass: "lg:ml-auto lg:mr-[5%]" },
+    { side: "right",  posClass: "lg:ml-auto lg:mr-[3%]" },
+    { side: "left",   posClass: "lg:ml-[8%] lg:mr-auto" },
+    { side: "left",   posClass: "lg:ml-[5%] lg:mr-auto" },
+    { side: "right",  posClass: "lg:ml-auto lg:mr-[3%]" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -211,12 +255,17 @@ function TimelineCard({
 
 function SecondaryIcon({ handle }: { handle: string }) {
     const iconMap: Record<string, string> = {
-        "@stefan": "W",
-        "@webflow": "W",
-        "@fiftyseven": "F/S",
-        "@gsap": "GS",
-        "@clients": "✓",
-        "@family": "★",
+        "@whitehatjr": "WJ",
+        "@computerscience": "CS",
+        "@yenepoya": "YU",
+        "@ibm_ice": "IBM",
+        "@ibm_iceday": "3rd",
+        "@replit": "RP",
+        "@tcs": "TCS",
+        "@auro_ibm": "26",
+        "@tronacademy": "TR",
+        "@bca_ibm": "✓",
+        "@afish774": "AI",
     };
 
     const content = iconMap[handle] || "•";

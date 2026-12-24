@@ -145,8 +145,8 @@ function FloatingSidebar() {
                 <a href="#home" className="px-4 py-2.5 rounded-full text-white/70 font-bold text-sm tracking-widest hover:bg-white/5 transition-colors">HOME</a>
                 <a href="#about" className="px-4 py-2.5 rounded-full text-white/70 font-bold text-sm tracking-widest hover:bg-white/5 transition-colors">ABOUT ME</a>
                 <a href="#projects" className="px-4 py-2.5 rounded-full bg-[#ffeb3b] text-black font-bold text-sm tracking-widest">PROJECTS</a>
-                <a href="#services" className="px-4 py-2.5 rounded-full text-white/70 font-bold text-sm tracking-widest hover:bg-white/5 transition-colors">SERVICES</a>
-                <a href="#clients" className="px-4 py-2.5 rounded-full text-white/70 font-bold text-sm tracking-widest hover:bg-white/5 transition-colors">CLIENTS</a>
+                <a href="#work" className="px-4 py-2.5 rounded-full text-white/70 font-bold text-sm tracking-widest hover:bg-white/5 transition-colors">WAYS I WORK</a>
+                <a href="#standards" className="px-4 py-2.5 rounded-full text-white/70 font-bold text-sm tracking-widest hover:bg-white/5 transition-colors">STANDARDS</a>
             </nav>
 
             {/* Footer Actions (Pinned to bottom on desktop) */}
